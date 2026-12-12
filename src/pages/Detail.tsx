@@ -78,7 +78,7 @@ export default function Detail({ id }: { id: string }) {
   return (
     <div className="grid gap-6">
       <a href="#/diseases" className="text-sm text-slate-400 hover:text-teal">← Disease Explorer</a>
-      <header className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-raised via-surface to-navy p-6 md:p-10">
+      <header className="glass glass-strong relative overflow-hidden rounded-3xl p-6 md:p-10">
         <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-teal/10 blur-3xl" />
         <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}<DataBadge sample={data.sample} source="Monarch Initiative" /></div>
         <h1 className="relative font-display text-3xl font-bold first-letter:uppercase tracking-tight text-white md:text-5xl">{d.name}</h1>
@@ -86,7 +86,7 @@ export default function Detail({ id }: { id: string }) {
         <p className="relative mt-2 font-mono text-sm text-slate-500">{d.id}</p>
         <dl className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {([["Alternative names", d.synonyms.length], ["Clinical features", d.phenotypeCount ?? d.phenotypes?.length ?? 0], ["Causal genes", d.genes?.length ?? 0], ["Linked records", d.xrefs.length]] as const).map(([k, v]) => (
-            <div key={k} className="flex flex-col-reverse rounded-xl border border-white/[0.06] bg-navy/40 p-3">
+            <div key={k} className="glass flex flex-col-reverse rounded-xl p-3">
               <dt className="text-xs text-slate-400">{k}</dt>
               <dd className="font-display text-2xl font-bold text-teal">{v}</dd>
             </div>
@@ -98,7 +98,7 @@ export default function Detail({ id }: { id: string }) {
 
       <p role="note" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-sm text-amber-100">{DISCLAIMER}</p>
 
-      <nav aria-label="Sections" className="sticky top-[65px] z-10 -mx-4 flex gap-1 overflow-x-auto bg-navy/90 px-4 py-2 backdrop-blur md:mx-0 md:px-0">
+      <nav aria-label="Sections" className="glass sticky top-[72px] z-10 flex gap-1 overflow-x-auto rounded-2xl px-2 py-2">
         {NAVS.map(([h, l]) => <a key={h} href={`#/disease/${encodeURIComponent(d.id)}`} onClick={(e) => { e.preventDefault(); document.getElementById(h)?.scrollIntoView({ behavior: "smooth" }); }} className="shrink-0 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-teal">{l}</a>)}
       </nav>
 

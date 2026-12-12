@@ -53,7 +53,7 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
           return (
             <span key={i}>
               {i > 0 && " "}{shown}
-              {shown.length === s.text.length && <sup className="ml-0.5 rounded bg-white/5 px-1 text-[10px] font-medium text-teal">{s.source}</sup>}
+              {shown.length === s.text.length && <sup className="ml-0.5 whitespace-nowrap rounded bg-white/5 px-1 text-[10px] font-medium text-teal">{s.source}</sup>}
             </span>
           );
         })}
@@ -75,7 +75,7 @@ export default function Brief({ id, label = "Disease brief", link }: { id: strin
   }
 
   return (
-    <section aria-label={label} className="relative overflow-hidden rounded-2xl border border-teal/25 bg-gradient-to-br from-teal/[0.08] via-surface to-surface p-5 md:p-7">
+    <section aria-label={label} className="glass glass-strong relative overflow-hidden rounded-2xl !border-teal/30 p-5 md:p-7">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="grid size-9 place-items-center rounded-lg bg-teal/15 text-teal" aria-hidden>
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h11l5 5v11H4zM8 12h8M8 16h5" /></svg>

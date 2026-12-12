@@ -12,13 +12,13 @@ export function SearchBar({ initial = "", onSearch, placeholder = "Search diseas
   return (
     <form role="search" className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); onSearch(q.trim()); }}>
       <div className="relative min-w-0 flex-[1_1_260px]">
-        <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input
           value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-          className={`w-full rounded-xl border border-white/10 bg-surface pl-12 pr-4 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-teal/60 focus:ring-2 focus:ring-teal/20 ${big ? "h-14" : "h-12"}`}
+          className={`w-full rounded-xl border border-white/10 bg-white/[0.05] pl-12 pr-4 backdrop-blur-md text-base text-white placeholder:text-slate-500 outline-none transition focus:border-teal/60 focus:ring-2 focus:ring-teal/20 ${big ? "h-14" : "h-12"}`}
         />
       </div>
-      <button className={`rounded-xl bg-teal px-6 font-semibold text-navy transition hover:brightness-110 ${big ? "h-14" : "h-12"}`}>{label}</button>
+      <button className={`btn-glow rounded-xl bg-gradient-to-b from-[#5ae6d7] to-teal px-6 font-semibold text-navy transition hover:brightness-110 active:scale-[.98] ${big ? "h-14" : "h-12"}`}>{label}</button>
     </form>
   );
 }
@@ -29,11 +29,16 @@ const tiltMove = (e: MouseEvent<HTMLDivElement>) => {
   const el = e.currentTarget, r = el.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
   el.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 8}deg) translateY(-3px)`;
+  el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+  el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
 };
-const tiltLeave = (e: MouseEvent<HTMLDivElement>) => { e.currentTarget.style.transform = ""; };
+const tiltLeave = (e: MouseEvent<HTMLDivElement>) => {
+  const st = e.currentTarget.style;
+  st.transform = ""; st.removeProperty("--mx"); st.removeProperty("--my");
+};
 
 export const Card = ({ children, className = "", tilt }: { children: ReactNode; className?: string; tilt?: boolean }) => (
-  <div onMouseMove={tilt ? tiltMove : undefined} onMouseLeave={tilt ? tiltLeave : undefined} className={`rounded-2xl border border-white/[0.06] bg-surface/80 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-sm ${className}`}>{children}</div>
+  <div onMouseMove={tilt ? tiltMove : undefined} onMouseLeave={tilt ? tiltLeave : undefined} className={`glass rounded-2xl p-5 ${className}`}>{children}</div>
 );
 
 export const Tag = ({ children }: { children: ReactNode }) => (
@@ -64,7 +69,7 @@ export const SectionTitle = ({ children, sub }: { children: ReactNode; sub?: Rea
 export function Loading({ rows = 3, label = "Loading" }: { rows?: number; label?: string }) {
   return (
     <div role="status" aria-label={label} className="grid gap-3">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface" />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="glass h-24 animate-pulse rounded-2xl" />)}
       <span className="sr-only">{label}…</span>
     </div>
   );

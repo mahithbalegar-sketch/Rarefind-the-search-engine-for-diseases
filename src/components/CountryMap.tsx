@@ -42,7 +42,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
               <button key={code} onClick={() => setSel(name)} aria-pressed={sel === name}
                 aria-label={`${name}: ${n === null ? "count unavailable" : `${n.toLocaleString()} records`}`}
                 title={`${name}: ${n === null ? "unavailable" : n.toLocaleString()}`}
-                className="grid aspect-square place-items-center rounded-md text-[9px] font-bold text-navy transition hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-white sm:text-xs"
+                className="grid aspect-square place-items-center rounded-md text-[9px] font-bold text-navy shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_4px_10px_-2px_rgb(0_0_0/0.5)] transition hover:-translate-y-0.5 hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-white sm:text-xs"
                 style={{
                   gridColumn: col, gridRow: row,
                   background: n === null ? "repeating-linear-gradient(45deg,#334155 0 3px,#1e293b 3px 6px)" : `rgba(53,214,197,${shade(n, max)})`,

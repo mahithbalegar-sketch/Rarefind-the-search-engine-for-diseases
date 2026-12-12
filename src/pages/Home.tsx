@@ -33,7 +33,7 @@ export default function Home() {
 
   return (
     <div className="grid gap-16">
-      <section className="relative grid items-center gap-8 overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-surface/90 via-navy/80 to-navy px-6 py-12 md:px-12 md:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <section className="glass glass-strong relative grid items-center gap-8 overflow-hidden rounded-3xl px-6 py-12 md:px-12 md:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-teal/10 blur-3xl" />
         <div className="relative rise">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/25 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
@@ -70,7 +70,7 @@ export default function Home() {
         <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {FLOW.map(([t, d, href], i) => (
             <li key={t} className={`relative ${i === FLOW.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
-              <a href={href} className="group block h-full rounded-2xl border border-white/[0.06] bg-surface/70 p-4 transition hover:-translate-y-0.5 hover:border-teal/40">
+              <a href={href} className="glass group block h-full rounded-2xl p-4 transition hover:-translate-y-1 hover:border-teal/40">
                 <span className="mb-3 grid size-9 place-items-center rounded-lg bg-teal/10 font-display text-sm font-bold text-teal">{i + 1}</span>
                 <p className="font-display font-semibold text-white group-hover:text-teal">{t}</p>
                 <p className="mt-1 text-sm text-slate-400">{d}</p>
@@ -120,7 +120,7 @@ export default function Home() {
       </section>
 
       <section>
-        <Card className="bg-gradient-to-br from-raised to-surface p-8 md:p-10">
+        <Card className="glass-strong p-8 md:p-10">
           <SectionTitle>Our mission</SectionTitle>
           <div className="grid gap-6 text-slate-300 md:grid-cols-3">
             <p>A rare disease makes the news when a family crowdfunds a costly drug or a breakthrough is announced. Then the coverage stops — but the patients, and the research, carry on.</p>
