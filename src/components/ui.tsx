@@ -37,6 +37,14 @@ export const SampleBadge = () => (
   </span>
 );
 
+export const LiveBadge = ({ source }: { source: string }) => (
+  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-300" title={`Fetched live from ${source} just now`}>
+    <span className="size-1.5 rounded-full bg-emerald-300" /> Live · {source}
+  </span>
+);
+
+export const DataBadge = ({ sample, source }: { sample?: boolean; source: string }) => (sample ? <SampleBadge /> : <LiveBadge source={source} />);
+
 export const SectionTitle = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
   <div className="mb-5">
     <h2 className="font-display text-2xl font-semibold text-white md:text-[28px]">{children}</h2>
@@ -77,7 +85,10 @@ export function DiseaseCard({ d }: { d: Disease }) {
       {d.synonyms.length > 0 && <p className="mt-0.5 text-sm text-slate-400">Also: {d.synonyms.slice(0, 3).join(" · ")}</p>}
       <p className="mt-3 line-clamp-3 text-sm text-slate-300">{d.description ?? "No description in the source record."}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-        <span className="font-mono text-xs text-slate-500">{d.id}{code && ` · ${code}`}</span>
+        <span className="font-mono text-xs text-slate-500">
+          {d.id}{code && ` · ${code}`}
+          <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 font-sans text-slate-400 underline hover:text-teal">Source ↗</a>
+        </span>
         <a href={diseaseHref(d.id)} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-teal hover:bg-teal/10">View details →</a>
       </div>
     </Card>
@@ -95,7 +106,9 @@ export function PaperCard({ p, abstract = true }: { p: Paper; abstract?: boolean
       <p className="mt-1 line-clamp-1 text-sm text-slate-400">{p.authors}</p>
       {p.journal && <p className="text-sm italic text-slate-500">{p.journal}</p>}
       {abstract && p.abstract && <p className="mt-3 line-clamp-3 text-sm text-slate-300">{p.abstract}</p>}
-      <a href={p.url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-teal hover:underline">Read source ↗</a>
+      <a href={p.url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-teal hover:underline">
+        {p.url.startsWith("https://doi.org/") ? "Original source (DOI) ↗" : "Europe PMC record ↗"}
+      </a>
     </Card>
   );
 }

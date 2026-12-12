@@ -33,14 +33,15 @@ export async function searchPapers(p: PaperQuery, signal?: AbortSignal): Promise
   return { total: j.hitCount ?? 0, papers: (j.resultList?.result ?? []).map(mapPaper) };
 }
 
-/** Papers matching the query with an author affiliation mentioning each country. */
+/** Papers matching the query with an author affiliation mentioning each country. null = count unavailable, never 0. */
 export async function countByCountry(q: string, countries: string[], signal?: AbortSignal): Promise<Record<string, number | null>> {
-  const counts = await Promise.all(
-    countries.map((c) =>
+  const out: Record<string, number | null> = {};
+  for (let i = 0; i < countries.length; i += 5) { // 5 at a time to stay under Europe PMC's rate limit
+    await Promise.all(countries.slice(i, i + 5).map((c) =>
       getJson(`${API}?query=${encodeURIComponent(`(${q}) AND AFF:"${c}"`)}&format=json&resultType=idlist&pageSize=1`, signal)
-        .then((j) => j.hitCount as number)
-        .catch(() => null), // unknown, never zero
-    ),
-  );
-  return Object.fromEntries(countries.map((c, i) => [c, counts[i]]));
+        .then((j) => { out[c] = typeof j.hitCount === "number" ? j.hitCount : null; })
+        .catch(() => { if (signal?.aborted) throw new DOMException("aborted", "AbortError"); out[c] = null; }),
+    ));
+  }
+  return out;
 }

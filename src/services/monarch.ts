@@ -43,12 +43,17 @@ const sampleMatch = (q: string) =>
 export async function searchDiseases(q: string, limit = 24, signal?: AbortSignal): Promise<Result<Disease[]>> {
   const t = q.trim();
   try {
-    if (MONDO_ID.test(t)) return { data: [(await getDisease(t.toUpperCase(), signal)).data], sample: false };
+    if (MONDO_ID.test(t)) {
+      const r = await getDisease(t.toUpperCase(), signal);
+      return { data: [r.data], sample: r.sample };
+    }
     const j = await getJson(`${API}/search?q=${encodeURIComponent(t || "rare disease")}&category=biolink:Disease&limit=${limit}`, signal);
     return { data: (j.items ?? []).map(mapDisease), sample: false };
   } catch (e) {
     if (signal?.aborted) throw e;
-    return { data: sampleMatch(t), sample: true };
+    const data = sampleMatch(t);
+    if (!data.length) throw e; // source down and no sample: an error, never "no diseases match"
+    return { data, sample: true };
   }
 }
 

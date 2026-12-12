@@ -2,7 +2,7 @@ import { searchDiseases } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import type { Disease } from "../services/types";
 import { go, useAsync } from "../lib";
-import { Card, DiseaseCard, Empty, ErrorState, Loading, PaperCard, SampleBadge, SearchBar, SectionTitle } from "../components/ui";
+import { Card, DataBadge, DiseaseCard, Empty, ErrorState, Loading, LiveBadge, PaperCard, SearchBar, SectionTitle } from "../components/ui";
 import CountryMap from "../components/CountryMap";
 import EvidenceGraph from "../components/EvidenceGraph";
 
@@ -71,12 +71,12 @@ export default function Home() {
 
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionTitle sub="Live records from the Monarch Initiative knowledge graph.">Explore rare diseases</SectionTitle>
+          <SectionTitle sub="Disease records from the Monarch Initiative knowledge graph.">Explore rare diseases</SectionTitle>
           <a href="#/diseases" className="mb-5 text-sm font-semibold text-teal hover:underline">Open Disease Explorer →</a>
         </div>
         {featured.loading ? <Loading rows={2} /> : featured.error ? <ErrorState message={featured.error} retry={featured.retry} /> : (
           <>
-            {featured.data!.sample && <div className="mb-3"><SampleBadge /></div>}
+            <div className="mb-3"><DataBadge sample={featured.data!.sample} source="Monarch Initiative" /></div>
             {featured.data!.data.length ? (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{featured.data!.data.map((d) => <DiseaseCard key={d.id} d={d} />)}</div>
             ) : <Empty>No diseases could be loaded right now.</Empty>}
@@ -90,7 +90,12 @@ export default function Home() {
           <a href="#/research" className="mb-5 text-sm font-semibold text-teal hover:underline">Open Research Explorer →</a>
         </div>
         {papers.loading ? <Loading /> : papers.error ? <ErrorState message={papers.error} retry={papers.retry} /> : (
-          <div className="grid gap-4 lg:grid-cols-3">{papers.data!.papers.map((p) => <PaperCard key={p.id} p={p} abstract={false} />)}</div>
+          papers.data!.papers.length ? (
+            <>
+              <div className="mb-3"><LiveBadge source="Europe PMC" /></div>
+              <div className="grid gap-4 lg:grid-cols-3">{papers.data!.papers.map((p) => <PaperCard key={p.id} p={p} abstract={false} />)}</div>
+            </>
+          ) : <Empty>Europe PMC returned no recent papers.</Empty>
         )}
       </section>
 

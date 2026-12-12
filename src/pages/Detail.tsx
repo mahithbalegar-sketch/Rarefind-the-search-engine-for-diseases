@@ -3,7 +3,7 @@ import { getDisease } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
-import { Card, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, SampleBadge, Tag } from "../components/ui";
+import { Card, DataBadge, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
   <section id={id} className="scroll-mt-24">
@@ -66,7 +66,7 @@ export default function Detail({ id }: { id: string }) {
   if (error || !data) return <ErrorState message={error ?? "not found"} retry={retry}><a href="#/diseases" className="text-teal underline">Back to Disease Explorer</a></ErrorState>;
 
   const d = data.data;
-  const monarch = ext(d.sourceUrl, `Monarch Initiative (${d.id})`);
+  const monarch = ext(d.sourceUrl, `Monarch Initiative (${d.id})${data.sample ? ", sample copy" : ""}`);
   const name = d.synonyms.find((s) => /disease|syndrome/i.test(s) && s.length < 40) ?? d.name;
   const symptoms = allSymptoms ? d.phenotypes : d.phenotypes?.slice(0, 18);
   const related = [...(d.parents ?? []).map((x) => ({ ...x, kind: "Broader" })), ...(d.children ?? []).map((x) => ({ ...x, kind: "Subtype" }))];
@@ -77,7 +77,7 @@ export default function Detail({ id }: { id: string }) {
       <a href="#/diseases" className="text-sm text-slate-400 hover:text-teal">← Disease Explorer</a>
       <header className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-raised via-surface to-navy p-6 md:p-10">
         <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-teal/10 blur-3xl" />
-        <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}{data.sample && <SampleBadge />}</div>
+        <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}<DataBadge sample={data.sample} source="Monarch Initiative" /></div>
         <h1 className="relative font-display text-3xl font-bold capitalize tracking-tight text-white md:text-5xl">{d.name}</h1>
         {name !== d.name && <p className="relative mt-2 text-lg text-slate-300">Also known as {name}</p>}
         <p className="relative mt-2 font-mono text-sm text-slate-500">{d.id}</p>

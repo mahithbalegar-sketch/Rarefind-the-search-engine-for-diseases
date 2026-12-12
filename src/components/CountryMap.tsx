@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { countByCountry } from "../services/europepmc";
 import { useAsync } from "../lib";
-import { Card, ErrorState, Loading } from "./ui";
+import { Card, ErrorState, LiveBadge, Loading } from "./ui";
 
 // Tile-grid cartogram: [name, ISO code, column, row]. Positions are approximate, not a geographic projection.
 export const COUNTRIES: [string, string, number, number][] = [
@@ -28,6 +28,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
   const max = Math.max(...Object.values(data).map((v) => v ?? 0));
   const ranked = COUNTRIES.map((c) => ({ name: c[0], n: data[c[0]] })).sort((a, b) => (b.n ?? -1) - (a.n ?? -1));
   const s = ranked.find((r) => r.name === sel)!;
+  const missing = ranked.filter((r) => r.n === null).length;
 
   return (
     <div className={compact ? "" : "grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]"}>
@@ -50,6 +51,8 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
           })}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <LiveBadge source="Europe PMC" />
+          {missing > 0 && <span className="text-amber-300">{missing} of {COUNTRIES.length} counts unavailable right now. <button onClick={retry} className="underline">Retry</button></span>}
           <span className="flex items-center gap-2">Fewer <span className="h-2 w-24 rounded bg-gradient-to-r from-teal/15 to-teal" /> More records</span>
           <span className="flex items-center gap-2"><span className="size-3 rounded-sm" style={{ background: "repeating-linear-gradient(45deg,#334155 0 3px,#1e293b 3px 6px)" }} /> Count unavailable</span>
         </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { searchDiseases } from "../services/monarch";
 import { go, useAsync } from "../lib";
-import { DiseaseCard, Empty, ErrorState, Loading, SampleBadge, SearchBar, SectionTitle } from "../components/ui";
+import { DataBadge, DiseaseCard, Empty, ErrorState, Loading, SearchBar, SectionTitle } from "../components/ui";
 
 export default function Explorer({ q }: { q: string }) {
   const { data, error, loading, retry } = useAsync((s) => searchDiseases(q, 40, s), [q]);
@@ -30,7 +30,7 @@ export default function Explorer({ q }: { q: string }) {
             <option value="az">A–Z</option>
           </select>
         </label>
-        {data?.sample && <SampleBadge />}
+        {data && !loading && <DataBadge sample={data.sample} source="Monarch Initiative" />}
         {!loading && !error && <span className="ml-auto text-slate-500">{list.length} result{list.length === 1 ? "" : "s"}{q && <> for “{q}”</>}</span>}
       </div>
 

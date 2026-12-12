@@ -22,6 +22,8 @@ Built for Blind Spot Hackathon 2026, theme **"After the Headlines"**.
 | Research papers, country counts | [Europe PMC REST API](https://europepmc.org/RestfulWebService) |
 | Clinical studies | [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api) |
 
+Requests go straight from the browser. If a source refuses browser requests (CORS) or the network blocks it, `api/proxy.js` (a Vercel function that only allows these three hosts) fetches it server-side instead. Live results carry a **Live** badge; the one labelled sample record (`src/data/sample.ts`) appears only when Monarch is unreachable.
+
 RareFind provides research information for educational purposes only. It does not provide medical advice or diagnosis.
 
 ## Run

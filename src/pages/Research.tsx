@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SOURCES, buildQuery, searchPapers } from "../services/europepmc";
 import { go, useAsync } from "../lib";
-import { Empty, ErrorState, Loading, PaperCard, SearchBar, SectionTitle } from "../components/ui";
+import { Empty, LiveBadge, ErrorState, Loading, PaperCard, SearchBar, SectionTitle } from "../components/ui";
 
 const NOW = new Date().getFullYear();
 const YEARS = Array.from({ length: 30 }, (_, i) => NOW - i);
@@ -34,7 +34,8 @@ export default function Research({ q }: { q: string }) {
         <label className="flex items-center gap-2">Sort
           <select value={newest ? "new" : "rel"} onChange={(e) => setNewest(e.target.value === "new")} className={sel}><option value="rel">Most relevant</option><option value="new">Newest</option></select>
         </label>
-        {data && !loading && <span className="ml-auto">{data.total.toLocaleString()} papers</span>}
+        {data && !loading && !error && <LiveBadge source="Europe PMC" />}
+        {data && !loading && !error && <span className="ml-auto">{data.total.toLocaleString()} papers</span>}
       </div>
 
       <div className="mt-6">

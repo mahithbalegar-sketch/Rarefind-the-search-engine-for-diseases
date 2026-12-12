@@ -58,3 +58,19 @@ test("hash routing", () => {
   expect(r.params.get("q")).toBe("pompe disease");
   expect(parseHash("").path).toBe("/");
 });
+
+describe("failure handling (network blocked)", () => {
+  const blocked = () => { throw new TypeError("Failed to fetch"); };
+  test("search with no sample match errors instead of claiming no results", async () => {
+    globalThis.fetch = (async () => blocked()) as any;
+    const { searchDiseases } = await import("./monarch");
+    await expect(searchDiseases("cystic fibrosis")).rejects.toThrow(/Couldn't reach Monarch Initiative/);
+    await expect(searchDiseases("pompe")).resolves.toMatchObject({ sample: true });
+    await expect(searchDiseases("MONDO:0009290")).resolves.toMatchObject({ sample: true });
+  });
+  test("map marks unreachable countries as unavailable, never zero", async () => {
+    globalThis.fetch = (async () => blocked()) as any;
+    const { countByCountry } = await import("./europepmc");
+    expect(await countByCountry("x", ["India", "Kenya"])).toEqual({ India: null, Kenya: null });
+  });
+});
