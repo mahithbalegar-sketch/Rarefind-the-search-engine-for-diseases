@@ -16,7 +16,7 @@ export const COUNTRIES: [string, string, number, number][] = [
 ];
 
 const shade = (n: number, max: number) => 0.12 + 0.88 * (Math.log1p(n) / Math.log1p(max || 1));
-const HATCH = "repeating-linear-gradient(45deg,#3b3935 0 3px,#1f1e1c 3px 6px)";
+const HATCH = "repeating-linear-gradient(45deg,#cfc7b9 0 3px,#f5f0e6 3px 6px)";
 const europePmcUrl = (q: string, c: string) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND AFF:"${c}"`)}`;
 
 export default function CountryMap({ q, compact }: { q: string; compact?: boolean }) {
@@ -43,11 +43,11 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
               <button key={code} onClick={() => setSel(name)} aria-pressed={sel === name}
                 aria-label={`${name}: ${n === null ? "count unavailable" : `${n.toLocaleString()} records`}`}
                 title={`${name}: ${n === null ? "unavailable" : n.toLocaleString()}`}
-                className="grid aspect-square place-items-center text-[9px] font-semibold transition hover:-translate-y-0.5 hover:scale-110 aria-pressed:outline aria-pressed:outline-[3px] aria-pressed:outline-accent aria-pressed:outline-offset-1 sm:text-xs"
+                className="grid aspect-square place-items-center text-[9px] font-semibold transition hover:-translate-y-0.5 hover:scale-110 aria-pressed:outline aria-pressed:outline-[3px] aria-pressed:outline-fg aria-pressed:outline-offset-1 sm:text-xs"
                 style={{
                   gridColumn: col, gridRow: row,
-                  background: n === null ? HATCH : `rgba(242,237,227,${shade(n, max)})`,
-                  color: n !== null && shade(n, max) > 0.5 ? "#121212" : "#f2ede3",
+                  background: n === null ? HATCH : `rgba(198,93,50,${shade(n, max)})`,
+                  color: n !== null && shade(n, max) > 0.6 ? "#ffffff" : "#2b2926",
                 }}>
                 {code}
               </button>
@@ -57,7 +57,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
           <LiveBadge source="Europe PMC" />
           {missing > 0 && <span className="text-fg">{missing} of {COUNTRIES.length} counts unavailable right now. <button onClick={retry} className="underline">Retry</button></span>}
-          <span className="flex items-center gap-2">Fewer <span className="h-2 w-24" style={{ background: "linear-gradient(90deg, rgba(242,237,227,.12), #f2ede3)" }} /> More records</span>
+          <span className="flex items-center gap-2">Fewer <span className="h-2 w-24" style={{ background: "linear-gradient(90deg, rgba(198,93,50,.12), #c65d32)" }} /> More records</span>
           <span className="flex items-center gap-2"><span className="size-3 rounded-sm" style={{ background: HATCH }} /> Count unavailable</span>
         </div>
       </Card>
@@ -86,7 +86,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
                 <li key={r.name} className="flex items-center gap-3">
                   <span className="w-5 text-muted">{i + 1}</span>
                   <button onClick={() => setSel(r.name)} className="w-28 truncate text-left text-fg hover:text-accent-text">{r.name}</button>
-                  <span className="h-1.5 flex-1 bg-line"><span className="block h-1.5 bg-fg" style={{ width: `${((r.n ?? 0) / (max || 1)) * 100}%` }} /></span>
+                  <span className="h-1.5 flex-1 bg-line"><span className="block h-1.5 bg-accent" style={{ width: `${((r.n ?? 0) / (max || 1)) * 100}%` }} /></span>
                   <span className="w-16 text-right tabular-nums text-muted">{r.n?.toLocaleString() ?? "—"}</span>
                 </li>
               ))}

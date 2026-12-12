@@ -14,7 +14,7 @@ export const LATLON: Record<string, [number, number]> = {
 };
 
 const ACCENT = new THREE.Color("#c65d32");
-const INK = new THREE.Color("#f2ede3");
+const INK = new THREE.Color("#2b2926");
 
 export function toVec(lat: number, lon: number, r = 1) {
   const phi = ((90 - lat) * Math.PI) / 180, th = ((lon + 180) * Math.PI) / 180;
@@ -40,14 +40,14 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     scene.add(globe);
 
     // Body + atmosphere
-    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#2a2926" })));
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#f5f0e6" })));
     const glow = new THREE.Mesh(
       new THREE.SphereGeometry(1.08, 64, 64),
       new THREE.ShaderMaterial({
         transparent: true, side: THREE.BackSide, depthWrite: false,
         uniforms: { c: { value: new THREE.Color("#c65d32") } },
         vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.62 - dot(n, vec3(0,0,1.)), 3.0); gl_FragColor = vec4(c, clamp(i * 1.2, 0., .3)); }",
+        fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.62 - dot(n, vec3(0,0,1.)), 3.0); gl_FragColor = vec4(c, clamp(i * 1.2, 0., .22)); }",
       }),
     );
     scene.add(glow);

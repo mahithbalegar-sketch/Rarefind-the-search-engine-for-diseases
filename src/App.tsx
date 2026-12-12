@@ -67,15 +67,15 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 bg-black p-6 text-fg lg:flex">
+      <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 border-r border-line bg-side p-6 text-fg lg:flex">
         <Logo />
         <div>
-          <p className="kicker mb-3 !text-fg/45">Sections</p>
+          <p className="kicker mb-3">Sections</p>
           <NavLinks path={path} dark />
         </div>
-        <div className="mt-auto border-t border-fg/15 pt-5">
+        <div className="mt-auto border-t border-line pt-5">
           <p className="font-display text-lg italic leading-snug text-fg/90">Beyond the headlines. Into the evidence.</p>
-          <p className="mt-3 text-xs text-fg/45">Rare-disease research, connected.</p>
+          <p className="mt-3 text-xs text-muted">Rare-disease research, connected.</p>
         </div>
       </aside>
 

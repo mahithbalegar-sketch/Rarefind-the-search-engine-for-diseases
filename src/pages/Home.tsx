@@ -114,11 +114,11 @@ export default function Home() {
       <section>
         {head("Global evidence", "Where the research comes from", "Europe PMC records on rare diseases, by author affiliation country.", "#/map", "Open Evidence Map")}
         <CountryMap q="" compact />
-        <p className="figcap mt-3"><b>Fig. 2</b> — Records per country. Lighter means more; orange outline marks the selected country; hatched means the count is unavailable, not zero.</p>
+        <p className="figcap mt-3"><b>Fig. 2</b> — Records per country. Deeper orange means more; the dark outline marks the selected country; hatched means the count is unavailable, not zero.</p>
       </section>
 
-      <section className="-mx-4 bg-black px-6 py-14 text-fg md:-mx-10 md:px-14 md:py-20">
-        <p className="kicker mb-6 !text-fg/50">Our mission</p>
+      <section className="-mx-4 bg-side px-6 py-14 text-fg md:-mx-10 md:px-14 md:py-20">
+        <p className="kicker mb-6">Our mission</p>
         <p className="max-w-4xl font-display text-3xl font-normal leading-tight md:text-5xl">
           A rare disease makes the news for a moment. <em className="text-accent-text">The patients, and the research, carry on.</em>
         </p>

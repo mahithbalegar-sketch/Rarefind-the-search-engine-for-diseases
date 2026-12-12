@@ -26,13 +26,13 @@ export default function Timeline({ q }: { q: string }) {
       <div className="flex h-44 items-end gap-1 border-b border-fg sm:gap-1.5" role="img" aria-label={`Papers per year, ${FROM} to ${NOW}: ${years.map((x) => `${x.y}: ${x.n ?? "unavailable"}`).join(", ")}`}>
         {years.map(({ y, n }) => (
           <div key={y} className="group relative flex h-full flex-1 flex-col justify-end">
-            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-black px-2 py-1 text-xs text-fg group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
-            <div className={n === null ? "h-1 bg-muted/40" : y === NOW ? "border border-b-0 border-dashed border-fg" : y === NOW - 1 ? "bg-accent" : "bg-fg/80"} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
+            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-fg px-2 py-1 text-xs text-panel group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
+            <div className={n === null ? "h-1 bg-muted/40" : y === NOW ? "border border-b-0 border-dashed border-fg" : y === NOW - 1 ? "bg-accent" : "bg-muted/55"} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
           </div>
         ))}
       </div>
       <div className="mt-2 flex justify-between text-xs text-muted"><span>{FROM}</span><span>{NOW} (so far, dashed)</span></div>
-      <p className="figcap mt-4"><b>Fig.</b> — Papers per year mentioning this disease in Europe PMC. Orange marks {NOW - 1}, the last full year.</p>
+      <p className="figcap mt-4"><b>Fig.</b> — Papers per year mentioning this disease in Europe PMC. Orange marks {NOW - 1}, the last full year; the dashed bar is the current year so far.</p>
     </div>
   );
 }

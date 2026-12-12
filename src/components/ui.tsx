@@ -18,7 +18,7 @@ export function SearchBar({ initial = "", onSearch, placeholder = "Search diseas
           className={`w-full rounded-sm border border-fg/80 bg-panel pl-12 pr-4 text-base text-fg placeholder:text-muted outline-none transition focus:border-fg focus:ring-2 focus:ring-accent/25 ${big ? "h-14" : "h-12"}`}
         />
       </div>
-      <button className={`rounded-sm bg-accent px-7 font-semibold text-black transition hover:bg-[#e07a4c] active:scale-[.98] ${big ? "h-14" : "h-12"}`}>{label}</button>
+      <button className={`rounded-sm bg-accent px-7 font-bold text-white transition hover:bg-[#b4532b] active:scale-[.98] ${big ? "h-14" : "h-12"}`}>{label}</button>
     </form>
   );
 }

@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #1f1e1c;   /* warm charcoal grey: main background */
-  --color-panel: #292826;  /* cards and secondary surfaces */
-  --color-black: #121212;  /* sidebar, bands: strong structure */
-  --color-fg: #f2ede3;     /* primary text (warm cream) */
-  --color-muted: #a39e94;  /* warm grey, lightened for contrast on dark */
-  --color-line: #3b3935;   /* hairline rules */
+  --color-page: #e9e4da;   /* warm grey: main background */
+  --color-panel: #f5f0e6;  /* cream: cards and reading surfaces */
+  --color-side: #ddd7cc;   /* deeper warm grey: sidebar and feature bands */
+  --color-fg: #2b2926;     /* text: dark warm charcoal (11:1 on the page) */
+  --color-muted: #5f5b54;  /* supporting text, AA on every background */
+  --color-line: #cfc7b9;   /* hairline rules */
   --color-accent: #c65d32; /* burnt orange: fills, bars, buttons */
-  --color-accent-text: #dc7445; /* same hue, lightened so small text passes WCAG AA on the dark panels */
+  --color-accent-text: #9c4420; /* same hue, darkened so small text passes WCAG AA on cream and grey */
   --font-sans: Inter, system-ui, sans-serif;
   --font-display: Newsreader, "Iowan Old Style", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-html { scroll-padding-top: 80px; color-scheme: dark; }
+html { scroll-padding-top: 80px; color-scheme: light; }
 body { @apply bg-page font-sans text-fg antialiased; }
-::selection { background: rgb(198 93 50 / 0.45); }
+::selection { background: rgb(198 93 50 / 0.25); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

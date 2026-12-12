@@ -39,8 +39,8 @@ export default function EvidenceGraph() {
         {NODES.map((n, i) => (
           <g key={n.label}>
             <circle cx={n.x} cy={n.y} r={n.r + 10} fill="#c65d32" fillOpacity=".08" className="origin-center animate-[pulse-ring_3s_ease-out_infinite]" style={{ transformBox: "fill-box", animationDelay: `${i * 0.5}s` }} />
-            <circle cx={n.x} cy={n.y} r={n.r} fill={n.main ? "#c65d32" : "#292826"} stroke="#c65d32" strokeWidth="2" />
-            <text x={n.x} y={n.y + n.r + 20} textAnchor="middle" fill="#f2ede3" fontSize={n.main ? 18 : 15} fontWeight="600" fontFamily="Space Grotesk, Inter, sans-serif">{n.label}</text>
+            <circle cx={n.x} cy={n.y} r={n.r} fill={n.main ? "#c65d32" : "#f5f0e6"} stroke="#c65d32" strokeWidth="2" />
+            <text x={n.x} y={n.y + n.r + 20} textAnchor="middle" fill="#2b2926" fontSize={n.main ? 18 : 15} fontWeight="600" fontFamily="Space Grotesk, Inter, sans-serif">{n.label}</text>
           </g>
         ))}
       </svg>
