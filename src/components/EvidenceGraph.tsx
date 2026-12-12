@@ -10,10 +10,10 @@ const NODES = [
 const SAT = [[60, 60], [175, 45], [540, 40], [575, 200], [590, 360], [210, 405], [395, 410], [30, 210]];
 
 export const HeadlineCard = () => (
-    <div className="absolute left-0 top-2 z-10 w-56 -rotate-3 rounded-sm border border-line bg-ivory p-3 font-serif text-ink shadow-2xl [mask-image:linear-gradient(to_bottom,black_40%,transparent)] animate-[fadeHeadline_6s_ease-in-out_infinite]">
-      <p className="text-[9px] font-sans font-bold tracking-wide text-accent">BREAKING</p>
+    <div className="absolute left-0 top-2 z-10 w-56 -rotate-3 rounded-sm border border-line bg-[#f2ede3] p-3 font-serif text-[#171717] shadow-2xl [mask-image:linear-gradient(to_bottom,black_40%,transparent)] animate-[fadeHeadline_6s_ease-in-out_infinite]">
+      <p className="text-[9px] font-sans font-bold tracking-wide text-accent-text">BREAKING</p>
       <p className="text-sm font-bold leading-tight">Rare disease makes national headlines</p>
-      <div className="mt-2 grid gap-1">{[90, 80, 95, 60].map((w, i) => <span key={i} className="h-1 rounded bg-cream/95" style={{ width: `${w}%` }} />)}</div>
+      <div className="mt-2 grid gap-1">{[90, 80, 95, 60].map((w, i) => <span key={i} className="h-1 rounded bg-page/95" style={{ width: `${w}%` }} />)}</div>
     </div>
 );
 
@@ -39,8 +39,8 @@ export default function EvidenceGraph() {
         {NODES.map((n, i) => (
           <g key={n.label}>
             <circle cx={n.x} cy={n.y} r={n.r + 10} fill="#c65d32" fillOpacity=".08" className="origin-center animate-[pulse-ring_3s_ease-out_infinite]" style={{ transformBox: "fill-box", animationDelay: `${i * 0.5}s` }} />
-            <circle cx={n.x} cy={n.y} r={n.r} fill={n.main ? "#c65d32" : "#fffcf5"} stroke="#c65d32" strokeWidth="2" />
-            <text x={n.x} y={n.y + n.r + 20} textAnchor="middle" fill="#171717" fontSize={n.main ? 18 : 15} fontWeight="600" fontFamily="Space Grotesk, Inter, sans-serif">{n.label}</text>
+            <circle cx={n.x} cy={n.y} r={n.r} fill={n.main ? "#c65d32" : "#292826"} stroke="#c65d32" strokeWidth="2" />
+            <text x={n.x} y={n.y + n.r + 20} textAnchor="middle" fill="#f2ede3" fontSize={n.main ? 18 : 15} fontWeight="600" fontFamily="Space Grotesk, Inter, sans-serif">{n.label}</text>
           </g>
         ))}
       </svg>

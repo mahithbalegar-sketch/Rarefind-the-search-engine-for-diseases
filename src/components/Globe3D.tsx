@@ -14,7 +14,7 @@ export const LATLON: Record<string, [number, number]> = {
 };
 
 const ACCENT = new THREE.Color("#c65d32");
-const INK = new THREE.Color("#171717");
+const INK = new THREE.Color("#f2ede3");
 
 export function toVec(lat: number, lon: number, r = 1) {
   const phi = ((90 - lat) * Math.PI) / 180, th = ((lon + 180) * Math.PI) / 180;
@@ -40,12 +40,12 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     scene.add(globe);
 
     // Body + atmosphere
-    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#efe8da" })));
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#2a2926" })));
     const glow = new THREE.Mesh(
       new THREE.SphereGeometry(1.08, 64, 64),
       new THREE.ShaderMaterial({
         transparent: true, side: THREE.BackSide, depthWrite: false,
-        uniforms: { c: { value: new THREE.Color("#c9bfae") } },
+        uniforms: { c: { value: new THREE.Color("#c65d32") } },
         vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.62 - dot(n, vec3(0,0,1.)), 3.0); gl_FragColor = vec4(c, clamp(i * 1.2, 0., .3)); }",
       }),
@@ -60,7 +60,7 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     }
     const dots = new THREE.BufferGeometry();
     dots.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#77736b", size: 0.01, transparent: true, opacity: 0.25 })));
+    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#8a857b", size: 0.01, transparent: true, opacity: 0.25 })));
 
     // Continents (Natural Earth land, 1:110m)
     const landPos = new Float32Array(LAND.length * 3);
@@ -73,7 +73,7 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     for (const lat of [-60, -30, 0, 30, 60]) {
       const ring = new THREE.EllipseCurve(0, 0, Math.cos((lat * Math.PI) / 180), Math.cos((lat * Math.PI) / 180)).getPoints(96);
       const g = new THREE.BufferGeometry().setFromPoints(ring.map((p) => new THREE.Vector3(p.x, Math.sin((lat * Math.PI) / 180), p.y)));
-      globe.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: "#77736b", transparent: true, opacity: 0.25 })));
+      globe.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: "#8a857b", transparent: true, opacity: 0.25 })));
     }
 
     // Country markers / spikes
@@ -90,7 +90,7 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
         spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
         globe.add(spike);
       }
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(counts && n == null ? 0.012 : 0.02, 12, 12), counts && n == null ? new THREE.MeshBasicMaterial({ color: "#77736b" }) : markerMat);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(counts && n == null ? 0.012 : 0.02, 12, 12), counts && n == null ? new THREE.MeshBasicMaterial({ color: "#8a857b" }) : markerMat);
       dot.position.copy(p);
       globe.add(dot);
     }

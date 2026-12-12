@@ -16,7 +16,7 @@ export const COUNTRIES: [string, string, number, number][] = [
 ];
 
 const shade = (n: number, max: number) => 0.12 + 0.88 * (Math.log1p(n) / Math.log1p(max || 1));
-const HATCH = "repeating-linear-gradient(45deg,#ddd5c6 0 3px,#f5f0e6 3px 6px)";
+const HATCH = "repeating-linear-gradient(45deg,#3b3935 0 3px,#1f1e1c 3px 6px)";
 const europePmcUrl = (q: string, c: string) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND AFF:"${c}"`)}`;
 
 export default function CountryMap({ q, compact }: { q: string; compact?: boolean }) {
@@ -46,8 +46,8 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
                 className="grid aspect-square place-items-center text-[9px] font-semibold transition hover:-translate-y-0.5 hover:scale-110 aria-pressed:outline aria-pressed:outline-[3px] aria-pressed:outline-accent aria-pressed:outline-offset-1 sm:text-xs"
                 style={{
                   gridColumn: col, gridRow: row,
-                  background: n === null ? HATCH : `rgba(23,23,23,${shade(n, max)})`,
-                  color: n !== null && shade(n, max) > 0.45 ? "#fffcf5" : "#171717",
+                  background: n === null ? HATCH : `rgba(242,237,227,${shade(n, max)})`,
+                  color: n !== null && shade(n, max) > 0.5 ? "#121212" : "#f2ede3",
                 }}>
                 {code}
               </button>
@@ -56,8 +56,8 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
           <LiveBadge source="Europe PMC" />
-          {missing > 0 && <span className="text-ink">{missing} of {COUNTRIES.length} counts unavailable right now. <button onClick={retry} className="underline">Retry</button></span>}
-          <span className="flex items-center gap-2">Fewer <span className="h-2 w-24" style={{ background: "linear-gradient(90deg, rgba(23,23,23,.12), #171717)" }} /> More records</span>
+          {missing > 0 && <span className="text-fg">{missing} of {COUNTRIES.length} counts unavailable right now. <button onClick={retry} className="underline">Retry</button></span>}
+          <span className="flex items-center gap-2">Fewer <span className="h-2 w-24" style={{ background: "linear-gradient(90deg, rgba(242,237,227,.12), #f2ede3)" }} /> More records</span>
           <span className="flex items-center gap-2"><span className="size-3 rounded-sm" style={{ background: HATCH }} /> Count unavailable</span>
         </div>
       </Card>
@@ -65,7 +65,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
       {!compact && webglOk() && (
         <Card className="relative overflow-hidden xl:order-last xl:col-span-2">
           <p className="kicker relative z-10">Figure</p>
-          <p className="relative z-10 font-display text-2xl font-medium text-ink">3D evidence globe</p>
+          <p className="relative z-10 font-display text-2xl font-medium text-fg">3D evidence globe</p>
           <p className="relative z-10 text-sm text-muted">Spike height = Europe PMC records for each country (log scale). Grey dots = count unavailable. Drag to rotate.</p>
           <Suspense fallback={<div className="h-[380px]" />}><Globe3D counts={data} className="mx-auto h-[380px] w-full max-w-2xl md:h-[460px]" /></Suspense>
         </Card>
@@ -74,19 +74,19 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
         <div className="grid content-start gap-4">
           <Card>
             <p className="kicker">Selected country</p>
-            <p className="font-display text-3xl font-medium text-ink">{s.name}</p>
-            <p className="mt-2 font-display text-5xl font-medium text-accent">{s.n === null ? "—" : s.n.toLocaleString()}</p>
+            <p className="font-display text-3xl font-medium text-fg">{s.name}</p>
+            <p className="mt-2 font-display text-5xl font-medium text-accent-text">{s.n === null ? "—" : s.n.toLocaleString()}</p>
             <p className="text-sm text-muted">{s.n === null ? "Count unavailable right now" : "evidence records"}</p>
-            <a href={europePmcUrl(query, s.name)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">See these records on Europe PMC ↗</a>
+            <a href={europePmcUrl(query, s.name)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-accent-text hover:underline">See these records on Europe PMC ↗</a>
           </Card>
           <Card>
-            <p className="mb-3 text-sm font-semibold text-ink">Ranking</p>
+            <p className="mb-3 text-sm font-semibold text-fg">Ranking</p>
             <ol className="grid gap-2 text-sm">
               {ranked.slice(0, 8).map((r, i) => (
                 <li key={r.name} className="flex items-center gap-3">
                   <span className="w-5 text-muted">{i + 1}</span>
-                  <button onClick={() => setSel(r.name)} className="w-28 truncate text-left text-ink hover:text-accent">{r.name}</button>
-                  <span className="h-1.5 flex-1 bg-line"><span className="block h-1.5 bg-ink" style={{ width: `${((r.n ?? 0) / (max || 1)) * 100}%` }} /></span>
+                  <button onClick={() => setSel(r.name)} className="w-28 truncate text-left text-fg hover:text-accent-text">{r.name}</button>
+                  <span className="h-1.5 flex-1 bg-line"><span className="block h-1.5 bg-fg" style={{ width: `${((r.n ?? 0) / (max || 1)) * 100}%` }} /></span>
                   <span className="w-16 text-right tabular-nums text-muted">{r.n?.toLocaleString() ?? "—"}</span>
                 </li>
               ))}

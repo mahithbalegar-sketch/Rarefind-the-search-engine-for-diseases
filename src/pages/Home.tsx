@@ -32,33 +32,33 @@ export default function Home() {
   const papers = useAsync((s) => searchPapers({ q: '"rare disease" OR "rare diseases"', newest: true, size: 3 }, s), []);
 
   const head = (kicker: string, title: string, sub: string, href: string, cta: string) => (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-ink pt-5">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-fg pt-5">
       <div>
         <p className="kicker mb-2">{kicker}</p>
         <SectionTitle sub={sub}>{title}</SectionTitle>
       </div>
-      <a href={href} className="mb-5 border-b border-ink pb-0.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent">{cta} →</a>
+      <a href={href} className="mb-5 border-b border-fg pb-0.5 text-sm font-semibold text-fg hover:border-accent hover:text-accent-text">{cta} →</a>
     </div>
   );
 
   return (
     <div className="grid gap-20">
-      <section className="grid items-center gap-10 border-b border-ink pb-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="grid items-center gap-10 border-b border-fg pb-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="rise">
           <p className="kicker mb-6 flex items-center gap-3"><span className="h-px w-10 bg-accent" />After the headlines</p>
-          <h1 className="font-display text-[44px] font-medium leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-[84px]">
+          <h1 className="font-display text-[44px] font-medium leading-[0.98] tracking-tight text-fg sm:text-6xl xl:text-[84px]">
             Beyond the headlines. <em className="font-normal">Into the evidence.</em>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80">Explore rare diseases, discover global research and connect the evidence that matters.</p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/80">Explore rare diseases, discover global research and connect the evidence that matters.</p>
           <div className="mt-9 max-w-xl"><SearchBar big onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
             Try
             {TOPICS.map((t) => (
-              <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="border-b border-line text-ink hover:border-accent hover:text-accent">{t}</a>
+              <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="border-b border-line text-fg hover:border-accent hover:text-accent-text">{t}</a>
             ))}
           </p>
           <p className="mt-10 text-xs text-muted">
-            Live data from <span className="font-semibold text-ink">Monarch Initiative</span> · <span className="font-semibold text-ink">Europe PMC</span> · <span className="font-semibold text-ink">ClinicalTrials.gov</span>
+            Live data from <span className="font-semibold text-fg">Monarch Initiative</span> · <span className="font-semibold text-fg">Europe PMC</span> · <span className="font-semibold text-fg">ClinicalTrials.gov</span>
           </p>
         </div>
         <figure className="rise relative mx-auto w-full max-w-lg [animation-delay:.15s]">
@@ -74,12 +74,12 @@ export default function Home() {
 
       <section aria-label="How RareFind works">
         <p className="kicker mb-5">How it works</p>
-        <ol className="grid grid-cols-2 border-t border-ink lg:grid-cols-5">
+        <ol className="grid grid-cols-2 border-t border-fg lg:grid-cols-5">
           {FLOW.map(([t, d, href], i) => (
             <li key={t} className={`border-b border-line lg:border-b-0 ${i % 2 === 0 ? "border-r" : ""} lg:border-r ${i === FLOW.length - 1 ? "col-span-2 border-r-0 lg:col-span-1" : ""}`}>
-              <a href={href} className="group block h-full p-5 transition hover:bg-ivory">
-                <span className="font-display text-4xl font-normal italic text-accent">{i + 1}</span>
-                <p className="mt-3 font-display text-xl font-medium text-ink">{t}</p>
+              <a href={href} className="group block h-full p-5 transition hover:bg-panel">
+                <span className="font-display text-4xl font-normal italic text-accent-text">{i + 1}</span>
+                <p className="mt-3 font-display text-xl font-medium text-fg">{t}</p>
                 <p className="mt-1 text-sm text-muted">{d}</p>
               </a>
             </li>
@@ -114,15 +114,15 @@ export default function Home() {
       <section>
         {head("Global evidence", "Where the research comes from", "Europe PMC records on rare diseases, by author affiliation country.", "#/map", "Open Evidence Map")}
         <CountryMap q="" compact />
-        <p className="figcap mt-3"><b>Fig. 2</b> — Records per country. Darker means more; orange outline marks the selected country; hatched means the count is unavailable, not zero.</p>
+        <p className="figcap mt-3"><b>Fig. 2</b> — Records per country. Lighter means more; orange outline marks the selected country; hatched means the count is unavailable, not zero.</p>
       </section>
 
-      <section className="-mx-4 bg-ink px-6 py-14 text-cream md:-mx-10 md:px-14 md:py-20">
-        <p className="kicker mb-6 !text-cream/50">Our mission</p>
+      <section className="-mx-4 bg-black px-6 py-14 text-fg md:-mx-10 md:px-14 md:py-20">
+        <p className="kicker mb-6 !text-fg/50">Our mission</p>
         <p className="max-w-4xl font-display text-3xl font-normal leading-tight md:text-5xl">
-          A rare disease makes the news for a moment. <em className="text-accent">The patients, and the research, carry on.</em>
+          A rare disease makes the news for a moment. <em className="text-accent-text">The patients, and the research, carry on.</em>
         </p>
-        <div className="mt-10 grid gap-8 border-t border-cream/20 pt-8 text-cream/75 md:grid-cols-3">
+        <div className="mt-10 grid gap-8 border-t border-fg/20 pt-8 text-fg/75 md:grid-cols-3">
           <p>Coverage arrives when a family crowdfunds a costly drug or a breakthrough is announced. Then it stops, while the questions remain.</p>
           <p>Knowledge about rare diseases is scattered across ontologies, journals and trial registries, in many countries and languages. That keeps families and clinicians from finding what already exists.</p>
           <p>RareFind connects those public sources in one place and links every fact back to where it came from, so the evidence stays discoverable long after the headlines fade.</p>

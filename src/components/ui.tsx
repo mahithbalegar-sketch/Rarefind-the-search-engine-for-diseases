@@ -15,10 +15,10 @@ export function SearchBar({ initial = "", onSearch, placeholder = "Search diseas
         <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input
           value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-          className={`w-full rounded-sm border border-ink/80 bg-ivory pl-12 pr-4 text-base text-ink placeholder:text-muted outline-none transition focus:border-ink focus:ring-2 focus:ring-accent/25 ${big ? "h-14" : "h-12"}`}
+          className={`w-full rounded-sm border border-fg/80 bg-panel pl-12 pr-4 text-base text-fg placeholder:text-muted outline-none transition focus:border-fg focus:ring-2 focus:ring-accent/25 ${big ? "h-14" : "h-12"}`}
         />
       </div>
-      <button className={`rounded-sm bg-accent px-7 font-semibold text-ivory transition hover:bg-ink active:scale-[.98] ${big ? "h-14" : "h-12"}`}>{label}</button>
+      <button className={`rounded-sm bg-accent px-7 font-semibold text-black transition hover:bg-[#e07a4c] active:scale-[.98] ${big ? "h-14" : "h-12"}`}>{label}</button>
     </form>
   );
 }
@@ -32,13 +32,13 @@ export const Tag = ({ children }: { children: ReactNode }) => (
 );
 
 export const SampleBadge = () => (
-  <span className="inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.08em] text-ink" title="The live source was unreachable, so labelled sample data is shown">
+  <span className="inline-flex items-center gap-1.5 border border-dashed border-fg px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.08em] text-fg" title="The live source was unreachable, so labelled sample data is shown">
     Sample data · live source unavailable
   </span>
 );
 
 export const LiveBadge = ({ source }: { source: string }) => (
-  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-ink" title={`Fetched live from ${source} just now`}>
+  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-fg" title={`Fetched live from ${source} just now`}>
     <span className="size-1.5 rounded-full bg-accent" /> Live · {source}
   </span>
 );
@@ -47,7 +47,7 @@ export const DataBadge = ({ sample, source }: { sample?: boolean; source: string
 
 export const SectionTitle = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
   <div className="mb-5">
-    <h2 className="font-display text-3xl font-medium tracking-tight text-ink md:text-[40px] md:leading-[1.05]">{children}</h2>
+    <h2 className="font-display text-3xl font-medium tracking-tight text-fg md:text-[40px] md:leading-[1.05]">{children}</h2>
     {sub && <p className="mt-1 text-muted">{sub}</p>}
   </div>
 );
@@ -67,9 +67,9 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 
 export const ErrorState = ({ message, retry, children }: { message: string; retry?: () => void; children?: ReactNode }) => (
   <Card className="border-l-[3px] border-l-accent">
-    <p role="alert" className="text-accent">Couldn't load this data: {message}.</p>
+    <p role="alert" className="text-accent-text">Couldn't load this data: {message}.</p>
     <div className="mt-3 flex flex-wrap gap-3 text-sm">
-      {retry && <button onClick={retry} className="rounded-sm border border-line px-3 py-2 text-ink hover:border-ink">Try again</button>}
+      {retry && <button onClick={retry} className="rounded-sm border border-line px-3 py-2 text-fg hover:border-fg">Try again</button>}
       {children}
     </div>
   </Card>
@@ -78,18 +78,18 @@ export const ErrorState = ({ message, retry, children }: { message: string; retr
 export function DiseaseCard({ d }: { d: Disease }) {
   const code = d.xrefs.find((x) => x.id.startsWith("Orphanet"))?.id;
   return (
-    <Card className="group relative flex flex-col overflow-hidden transition duration-200 will-change-transform hover:border-ink hover:">
+    <Card className="group relative flex flex-col overflow-hidden transition duration-200 will-change-transform hover:border-fg hover:">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px from-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="mb-2 flex flex-wrap gap-1.5">{d.listedIn.slice(0, 2).map((l) => <Tag key={l}>{l}</Tag>)}</div>
-      <h3 className="font-display text-[22px] font-medium leading-tight first-letter:uppercase text-ink">{d.name}</h3>
+      <h3 className="font-display text-[22px] font-medium leading-tight first-letter:uppercase text-fg">{d.name}</h3>
       {d.synonyms.length > 0 && <p className="mt-0.5 text-sm text-muted">Also: {d.synonyms.slice(0, 3).join(" · ")}</p>}
-      <p className="mt-3 line-clamp-3 text-sm text-ink/80">{d.description ?? "No description in the source record."}</p>
+      <p className="mt-3 line-clamp-3 text-sm text-fg/80">{d.description ?? "No description in the source record."}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">
         <span className="font-mono text-xs text-muted">
           {d.id}{code && ` · ${code}`}
-          <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 font-sans text-muted underline hover:text-accent">Source ↗</a>
+          <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 font-sans text-muted underline hover:text-accent-text">Source ↗</a>
         </span>
-        <a href={diseaseHref(d.id)} className="shrink-0 whitespace-nowrap rounded-sm px-3 py-2 text-sm font-semibold text-accent hover:bg-accent/10">View details →</a>
+        <a href={diseaseHref(d.id)} className="shrink-0 whitespace-nowrap rounded-sm px-3 py-2 text-sm font-semibold text-accent-text hover:bg-accent/10">View details →</a>
       </div>
     </Card>
   );
@@ -97,16 +97,16 @@ export function DiseaseCard({ d }: { d: Disease }) {
 
 export function PaperCard({ p, abstract = true }: { p: Paper; abstract?: boolean }) {
   return (
-    <Card className="transition duration-200 hover:border-ink">
+    <Card className="transition duration-200 hover:border-fg">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted">
         <Tag>{SOURCES[p.source] ?? p.source}</Tag>
         {p.date ?? p.year}
       </div>
-      <a href={p.url} target="_blank" rel="noreferrer" className="font-display text-lg font-medium leading-snug text-ink hover:text-accent">{p.title}</a>
+      <a href={p.url} target="_blank" rel="noreferrer" className="font-display text-lg font-medium leading-snug text-fg hover:text-accent-text">{p.title}</a>
       <p className="mt-1 line-clamp-1 text-sm text-muted">{p.authors}</p>
       {p.journal && <p className="text-sm italic text-muted">{p.journal}</p>}
-      {abstract && p.abstract && <p className="mt-3 line-clamp-3 text-sm text-ink/80">{p.abstract}</p>}
-      <a href={p.url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">
+      {abstract && p.abstract && <p className="mt-3 line-clamp-3 text-sm text-fg/80">{p.abstract}</p>}
+      <a href={p.url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-accent-text hover:underline">
         {p.url.startsWith("https://doi.org/") ? "Original source (DOI) ↗" : "Europe PMC record ↗"}
       </a>
     </Card>

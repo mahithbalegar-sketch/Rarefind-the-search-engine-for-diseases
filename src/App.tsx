@@ -37,7 +37,7 @@ function NavLinks({ path, onClick, dark }: { path: string; onClick?: () => void;
     <nav aria-label="Main" className="grid gap-1">
       {NAV.map((n) => (
         <a key={n.href} href={n.href} onClick={onClick} aria-current={active(n.href) ? "page" : undefined}
-          className={`flex items-center gap-3 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium transition aria-[current=page]:border-accent aria-[current=page]:text-accent ${dark ? "text-cream/75 hover:bg-cream/5 hover:text-cream" : "text-ink/80 hover:bg-ink/5 hover:text-ink"}`}>
+          className={`flex items-center gap-3 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium transition aria-[current=page]:border-accent aria-[current=page]:text-accent-text ${dark ? "text-fg/75 hover:bg-fg/5 hover:text-fg" : "text-fg/80 hover:bg-fg/5 hover:text-fg"}`}>
           <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden><path d={n.icon} /></svg>
           {n.label}
         </a>
@@ -63,31 +63,31 @@ export default function App() {
   else if (path === "/research") page = <Research q={params.get("q") ?? ""} />;
   else if (path === "/map") page = <EvidenceMap q={params.get("q") ?? ""} />;
   else if (path === "/about") page = <About />;
-  else page = <div className="py-20 text-center"><h1 className="font-display text-3xl text-ink">Page not found</h1><a href="#/" className="mt-4 inline-block text-accent">Back to home</a></div>;
+  else page = <div className="py-20 text-center"><h1 className="font-display text-3xl text-fg">Page not found</h1><a href="#/" className="mt-4 inline-block text-accent-text">Back to home</a></div>;
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 bg-ink p-6 text-cream lg:flex">
+      <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 bg-black p-6 text-fg lg:flex">
         <Logo />
         <div>
-          <p className="kicker mb-3 !text-cream/45">Sections</p>
+          <p className="kicker mb-3 !text-fg/45">Sections</p>
           <NavLinks path={path} dark />
         </div>
-        <div className="mt-auto border-t border-cream/15 pt-5">
-          <p className="font-display text-lg italic leading-snug text-cream/90">Beyond the headlines. Into the evidence.</p>
-          <p className="mt-3 text-xs text-cream/45">Rare-disease research, connected.</p>
+        <div className="mt-auto border-t border-fg/15 pt-5">
+          <p className="font-display text-lg italic leading-snug text-fg/90">Beyond the headlines. Into the evidence.</p>
+          <p className="mt-3 text-xs text-fg/45">Rare-disease research, connected.</p>
         </div>
       </aside>
 
       <div className="relative z-10 min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-ink bg-cream/95 px-4 py-3 md:px-8">
-          <div className="text-ink lg:hidden"><Logo /></div>
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-fg bg-page/95 px-4 py-3 md:px-8">
+          <div className="text-fg lg:hidden"><Logo /></div>
           <form role="search" className="ml-auto hidden w-full max-w-sm sm:block" onSubmit={(e) => { e.preventDefault(); go(`/diseases?q=${encodeURIComponent(q.trim())}`); }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick search diseases…" aria-label="Quick search diseases"
-              className="h-10 w-full rounded-sm border border-line bg-ivory px-3 text-sm text-ink placeholder:text-muted outline-none focus:border-ink" />
+              className="h-10 w-full rounded-sm border border-line bg-panel px-3 text-sm text-fg placeholder:text-muted outline-none focus:border-fg" />
           </form>
           <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu"
-            className="ml-auto grid size-11 place-items-center rounded-sm border border-line text-ink sm:ml-0 lg:hidden">
+            className="ml-auto grid size-11 place-items-center rounded-sm border border-line text-fg sm:ml-0 lg:hidden">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d={open ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
           </button>
         </header>
@@ -95,13 +95,13 @@ export default function App() {
           <div id="mobile-nav" className="glass sticky top-[65px] z-20 m-3 rounded-sm p-4 lg:hidden">
             <form role="search" className="mb-3 sm:hidden" onSubmit={(e) => { e.preventDefault(); go(`/diseases?q=${encodeURIComponent(q.trim())}`); }}>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick search diseases…" aria-label="Quick search diseases"
-                className="h-11 w-full rounded-sm border border-line bg-ivory px-3 text-ink placeholder:text-muted" />
+                className="h-11 w-full rounded-sm border border-line bg-panel px-3 text-fg placeholder:text-muted" />
             </form>
             <NavLinks path={path} onClick={() => setOpen(false)} />
           </div>
         )}
         <main className="mx-auto max-w-6xl px-4 py-10 md:px-10">{page}</main>
-        <footer className="mx-auto max-w-6xl border-t border-ink px-4 pb-10 pt-5 text-xs text-muted md:px-10">
+        <footer className="mx-auto max-w-6xl border-t border-fg px-4 pb-10 pt-5 text-xs text-muted md:px-10">
           Data: <a className="underline" href="https://monarchinitiative.org" target="_blank" rel="noreferrer">Monarch Initiative</a>,{" "}
           <a className="underline" href="https://europepmc.org" target="_blank" rel="noreferrer">Europe PMC</a>,{" "}
           <a className="underline" href="https://clinicaltrials.gov" target="_blank" rel="noreferrer">ClinicalTrials.gov</a>. Educational use only; not medical advice.

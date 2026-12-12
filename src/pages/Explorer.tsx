@@ -20,13 +20,13 @@ export default function Explorer({ q }: { q: string }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
         <label className="flex items-center gap-2 text-muted">Listed as rare by
-          <select value={cat} onChange={(e) => setCat(e.target.value)} className="h-10 rounded-sm border border-line bg-ivory px-3 text-ink">
+          <select value={cat} onChange={(e) => setCat(e.target.value)} className="h-10 rounded-sm border border-line bg-panel px-3 text-fg">
             <option value="">Any source</option>
             {cats.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label className="flex items-center gap-2 text-muted">Sort
-          <select value={az ? "az" : "rel"} onChange={(e) => setAz(e.target.value === "az")} className="h-10 rounded-sm border border-line bg-ivory px-3 text-ink">
+          <select value={az ? "az" : "rel"} onChange={(e) => setAz(e.target.value === "az")} className="h-10 rounded-sm border border-line bg-panel px-3 text-fg">
             <option value="rel">Best match</option>
             <option value="az">A–Z</option>
           </select>

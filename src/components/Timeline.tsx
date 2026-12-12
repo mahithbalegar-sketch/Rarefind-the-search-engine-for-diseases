@@ -19,15 +19,15 @@ export default function Timeline({ q }: { q: string }) {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-end gap-x-8 gap-y-3">
-        <div><p className="font-display text-5xl font-medium text-ink">{total.toLocaleString()}</p><p className="text-xs text-muted">papers {FROM}–{NOW}</p></div>
-        {last != null && <div><p className="font-display text-5xl font-medium text-accent">{last.toLocaleString()}</p><p className="text-xs text-muted">published in {NOW - 1}</p></div>}
+        <div><p className="font-display text-5xl font-medium text-fg">{total.toLocaleString()}</p><p className="text-xs text-muted">papers {FROM}–{NOW}</p></div>
+        {last != null && <div><p className="font-display text-5xl font-medium text-accent-text">{last.toLocaleString()}</p><p className="text-xs text-muted">published in {NOW - 1}</p></div>}
         <LiveBadge source="Europe PMC" />
       </div>
-      <div className="flex h-44 items-end gap-1 border-b border-ink sm:gap-1.5" role="img" aria-label={`Papers per year, ${FROM} to ${NOW}: ${years.map((x) => `${x.y}: ${x.n ?? "unavailable"}`).join(", ")}`}>
+      <div className="flex h-44 items-end gap-1 border-b border-fg sm:gap-1.5" role="img" aria-label={`Papers per year, ${FROM} to ${NOW}: ${years.map((x) => `${x.y}: ${x.n ?? "unavailable"}`).join(", ")}`}>
         {years.map(({ y, n }) => (
           <div key={y} className="group relative flex h-full flex-1 flex-col justify-end">
-            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-ink px-2 py-1 text-xs text-cream group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
-            <div className={n === null ? "h-1 bg-muted/40" : y === NOW ? "border border-b-0 border-dashed border-ink" : y === NOW - 1 ? "bg-accent" : "bg-ink"} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
+            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-black px-2 py-1 text-xs text-fg group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
+            <div className={n === null ? "h-1 bg-muted/40" : y === NOW ? "border border-b-0 border-dashed border-fg" : y === NOW - 1 ? "bg-accent" : "bg-fg/80"} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
           </div>
         ))}
       </div>

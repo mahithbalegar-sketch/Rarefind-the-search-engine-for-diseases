@@ -12,19 +12,19 @@ export default function About() {
   return (
     <div className="grid gap-8">
       <header className="max-w-3xl">
-        <p className="mb-3 text-sm font-semibold text-accent">About RareFind</p>
-        <h1 className="font-display text-4xl font-bold leading-tight text-ink md:text-5xl">Beyond the headlines. Into the evidence.</h1>
-        <p className="mt-4 text-lg text-ink/80">Rare diseases make the news for a moment. The patients, the families and the research don't go away when the coverage does.</p>
+        <p className="mb-3 text-sm font-semibold text-accent-text">About RareFind</p>
+        <h1 className="font-display text-4xl font-bold leading-tight text-fg md:text-5xl">Beyond the headlines. Into the evidence.</h1>
+        <p className="mt-4 text-lg text-fg/80">Rare diseases make the news for a moment. The patients, the families and the research don't go away when the coverage does.</p>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         {BLOCKS.map(([t, b], i) => (
           <Card key={t} className={i === 0 ? "md:col-span-2" : ""}>
-            <h2 className="font-display text-xl font-semibold text-ink">{t}</h2>
-            <p className="mt-2 text-ink/80">{b}</p>
+            <h2 className="font-display text-xl font-semibold text-fg">{t}</h2>
+            <p className="mt-2 text-fg/80">{b}</p>
           </Card>
         ))}
       </div>
-      <p className="rounded-sm border border-ink bg-ivory px-4 py-3 text-sm text-ink">{DISCLAIMER}</p>
+      <p className="rounded-sm border border-fg bg-panel px-4 py-3 text-sm text-fg">{DISCLAIMER}</p>
     </div>
   );
 }
