@@ -9,15 +9,19 @@ const NODES = [
 ];
 const SAT = [[60, 60], [175, 45], [540, 40], [575, 200], [590, 360], [210, 405], [395, 410], [30, 210]];
 
+export const HeadlineCard = () => (
+    <div className="absolute left-0 top-2 z-10 w-56 -rotate-3 rounded-lg border border-white/10 bg-[#e9e6dd] p-3 font-serif text-navy shadow-2xl [mask-image:linear-gradient(to_bottom,black_40%,transparent)] animate-[fadeHeadline_6s_ease-in-out_infinite]">
+      <p className="text-[9px] font-sans font-bold tracking-wide text-red-700">BREAKING</p>
+      <p className="text-sm font-bold leading-tight">Rare disease makes national headlines</p>
+      <div className="mt-2 grid gap-1">{[90, 80, 95, 60].map((w, i) => <span key={i} className="h-1 rounded bg-navy/20" style={{ width: `${w}%` }} />)}</div>
+    </div>
+);
+
 export default function EvidenceGraph() {
   const c = NODES[0];
   return (
     <div className="relative" aria-hidden>
-      <div className="absolute left-0 top-2 z-10 w-56 -rotate-3 rounded-lg border border-white/10 bg-[#e9e6dd] p-3 font-serif text-navy shadow-2xl [mask-image:linear-gradient(to_bottom,black_40%,transparent)] animate-[fadeHeadline_6s_ease-in-out_infinite]">
-        <p className="text-[9px] font-sans font-bold tracking-wide text-red-700">BREAKING</p>
-        <p className="text-sm font-bold leading-tight">Rare disease makes national headlines</p>
-        <div className="mt-2 grid gap-1">{[90, 80, 95, 60].map((w, i) => <span key={i} className="h-1 rounded bg-navy/20" style={{ width: `${w}%` }} />)}</div>
-      </div>
+      <HeadlineCard />
       <svg viewBox="0 0 620 440" className="w-full">
         <defs>
           <radialGradient id="glow"><stop offset="0" stopColor="#35d6c5" stopOpacity=".45" /><stop offset="1" stopColor="#35d6c5" stopOpacity="0" /></radialGradient>

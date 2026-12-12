@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+
+const Globe3D = lazy(() => import("./Globe3D"));
 import { countByCountry } from "../services/europepmc";
-import { useAsync } from "../lib";
+import { useAsync, webglOk } from "../lib";
 import { Card, ErrorState, LiveBadge, Loading } from "./ui";
 
 // Tile-grid cartogram: [name, ISO code, column, row]. Positions are approximate, not a geographic projection.
@@ -31,7 +33,7 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
   const missing = ranked.filter((r) => r.n === null).length;
 
   return (
-    <div className={compact ? "" : "grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]"}>
+    <div className={compact ? "" : "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]"}>
       <Card className="overflow-hidden bg-gradient-to-br from-surface to-raised">
         <div className="grid gap-1 sm:gap-1.5" style={{ gridTemplateColumns: "repeat(13, minmax(0, 1fr))" }} role="group" aria-label="Research records by country">
           {COUNTRIES.map(([name, code, col, row]) => {
@@ -58,6 +60,13 @@ export default function CountryMap({ q, compact }: { q: string; compact?: boolea
         </div>
       </Card>
 
+      {!compact && webglOk() && (
+        <Card className="relative overflow-hidden bg-gradient-to-br from-surface to-navy xl:order-last xl:col-span-2">
+          <p className="relative z-10 font-display text-lg font-semibold text-white">3D evidence globe</p>
+          <p className="relative z-10 text-sm text-slate-400">Spike height = Europe PMC records for each country (log scale). Grey dots = count unavailable. Drag to rotate.</p>
+          <Suspense fallback={<div className="h-[380px]" />}><Globe3D counts={data} className="mx-auto h-[380px] w-full max-w-2xl md:h-[460px]" /></Suspense>
+        </Card>
+      )}
       {!compact && (
         <div className="grid content-start gap-4">
           <Card>

@@ -1,10 +1,14 @@
 import { searchDiseases } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import type { Disease } from "../services/types";
-import { go, useAsync } from "../lib";
+import { go, useAsync, webglOk } from "../lib";
 import { Card, DataBadge, DiseaseCard, Empty, ErrorState, Loading, LiveBadge, PaperCard, SearchBar, SectionTitle } from "../components/ui";
 import CountryMap from "../components/CountryMap";
-import EvidenceGraph from "../components/EvidenceGraph";
+import EvidenceGraph, { HeadlineCard } from "../components/EvidenceGraph";
+import { lazy, Suspense } from "react";
+
+const Globe3D = lazy(() => import("../components/Globe3D"));
+const GL = typeof window !== "undefined" && webglOk();
 
 const FEATURED = ["Pompe disease", "spinal muscular atrophy", "Gaucher disease", "Duchenne muscular dystrophy", "cystic fibrosis", "Huntington disease"];
 const FLOW: [string, string, string][] = [
@@ -51,7 +55,15 @@ export default function Home() {
             {["Monarch Initiative", "Europe PMC", "ClinicalTrials.gov"].map((x) => <span key={x} className="font-semibold text-slate-300">{x}</span>)}
           </p>
         </div>
-        <div className="relative mx-auto w-full max-w-lg rise [animation-delay:.15s]"><EvidenceGraph /></div>
+        <div className="relative mx-auto w-full max-w-lg rise [animation-delay:.15s]">
+          {GL ? (
+            <Suspense fallback={<EvidenceGraph />}>
+              <HeadlineCard />
+              <Globe3D className="aspect-square w-full" />
+              <p className="pointer-events-none absolute bottom-2 right-2 rounded-full border border-white/10 bg-navy/70 px-3 py-1 text-xs text-slate-400">Drag to explore</p>
+            </Suspense>
+          ) : <EvidenceGraph />}
+        </div>
       </section>
 
       <section aria-label="How RareFind works">

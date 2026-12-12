@@ -35,3 +35,12 @@ export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>, deps: unk
   const retry = useCallback(() => setN((x) => x + 1), []);
   return { ...state, retry };
 }
+
+export function webglOk() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}

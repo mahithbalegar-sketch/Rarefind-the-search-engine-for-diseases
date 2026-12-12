@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import type { Disease, Paper } from "../services/types";
 import { SOURCES } from "../services/europepmc";
 import { diseaseHref } from "../lib";
@@ -23,8 +23,17 @@ export function SearchBar({ initial = "", onSearch, placeholder = "Search diseas
   );
 }
 
-export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-white/[0.06] bg-surface/80 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-sm ${className}`}>{children}</div>
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tiltMove = (e: MouseEvent<HTMLDivElement>) => {
+  if (still()) return;
+  const el = e.currentTarget, r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 8}deg) translateY(-3px)`;
+};
+const tiltLeave = (e: MouseEvent<HTMLDivElement>) => { e.currentTarget.style.transform = ""; };
+
+export const Card = ({ children, className = "", tilt }: { children: ReactNode; className?: string; tilt?: boolean }) => (
+  <div onMouseMove={tilt ? tiltMove : undefined} onMouseLeave={tilt ? tiltLeave : undefined} className={`rounded-2xl border border-white/[0.06] bg-surface/80 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-sm ${className}`}>{children}</div>
 );
 
 export const Tag = ({ children }: { children: ReactNode }) => (
@@ -78,7 +87,7 @@ export const ErrorState = ({ message, retry, children }: { message: string; retr
 export function DiseaseCard({ d }: { d: Disease }) {
   const code = d.xrefs.find((x) => x.id.startsWith("Orphanet"))?.id;
   return (
-    <Card className="group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-teal/30 hover:shadow-[0_12px_40px_rgba(53,214,197,0.08)]">
+    <Card tilt className="group relative flex flex-col overflow-hidden transition duration-200 will-change-transform hover:border-teal/30 hover:shadow-[0_12px_40px_rgba(53,214,197,0.08)]">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal/60 to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="mb-2 flex flex-wrap gap-1.5">{d.listedIn.slice(0, 2).map((l) => <Tag key={l}>{l}</Tag>)}</div>
       <h3 className="font-display text-lg font-semibold capitalize text-white group-hover:text-teal">{d.name}</h3>
@@ -97,7 +106,7 @@ export function DiseaseCard({ d }: { d: Disease }) {
 
 export function PaperCard({ p, abstract = true }: { p: Paper; abstract?: boolean }) {
   return (
-    <Card className="border-l-2 border-l-teal/40 transition hover:border-l-teal">
+    <Card tilt className="border-l-2 border-l-teal/40 transition duration-200 hover:border-l-teal">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
         <Tag>{SOURCES[p.source] ?? p.source}</Tag>
         {p.date ?? p.year}
