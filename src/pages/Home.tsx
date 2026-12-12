@@ -2,7 +2,7 @@ import { searchDiseases } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import type { Disease } from "../services/types";
 import { go, useAsync, webglOk } from "../lib";
-import { Card, DataBadge, DiseaseCard, Empty, ErrorState, Loading, LiveBadge, PaperCard, SearchBar, SectionTitle } from "../components/ui";
+import { DataBadge, DiseaseCard, Empty, ErrorState, Loading, LiveBadge, PaperCard, SearchBar, SectionTitle } from "../components/ui";
 import CountryMap from "../components/CountryMap";
 import EvidenceGraph, { HeadlineCard } from "../components/EvidenceGraph";
 import { lazy, Suspense } from "react";
@@ -31,64 +31,67 @@ export default function Home() {
   const featured = useAsync(loadFeatured, []);
   const papers = useAsync((s) => searchPapers({ q: '"rare disease" OR "rare diseases"', newest: true, size: 3 }, s), []);
 
+  const head = (kicker: string, title: string, sub: string, href: string, cta: string) => (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-ink pt-5">
+      <div>
+        <p className="kicker mb-2">{kicker}</p>
+        <SectionTitle sub={sub}>{title}</SectionTitle>
+      </div>
+      <a href={href} className="mb-5 border-b border-ink pb-0.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent">{cta} →</a>
+    </div>
+  );
+
   return (
-    <div className="grid gap-16">
-      <section className="glass glass-strong relative grid items-center gap-8 overflow-hidden rounded-3xl px-6 py-12 md:px-12 md:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-teal/10 blur-3xl" />
-        <div className="relative rise">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/25 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
-            <span className="size-1.5 rounded-full bg-teal" /> After the headlines
-          </p>
-          <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-white md:text-6xl">
-            Beyond the headlines. <span className="bg-gradient-to-r from-teal to-sky-300 bg-clip-text text-transparent">Into the evidence.</span>
+    <div className="grid gap-20">
+      <section className="grid items-center gap-10 border-b border-ink pb-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="rise">
+          <p className="kicker mb-6 flex items-center gap-3"><span className="h-px w-10 bg-accent" />After the headlines</p>
+          <h1 className="font-display text-[44px] font-medium leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-[84px]">
+            Beyond the headlines. <em className="font-normal">Into the evidence.</em>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-300">Explore rare diseases, discover global research and connect the evidence that matters.</p>
-          <div className="mt-8 max-w-xl"><SearchBar big onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-            Try:
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/80">Explore rare diseases, discover global research and connect the evidence that matters.</p>
+          <div className="mt-9 max-w-xl"><SearchBar big onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            Try
             {TOPICS.map((t) => (
-              <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-slate-200 transition hover:border-teal/50 hover:text-teal">{t}</a>
+              <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="border-b border-line text-ink hover:border-accent hover:text-accent">{t}</a>
             ))}
-          </div>
-          <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-            Live data from
-            {["Monarch Initiative", "Europe PMC", "ClinicalTrials.gov"].map((x) => <span key={x} className="font-semibold text-slate-300">{x}</span>)}
+          </p>
+          <p className="mt-10 text-xs text-muted">
+            Live data from <span className="font-semibold text-ink">Monarch Initiative</span> · <span className="font-semibold text-ink">Europe PMC</span> · <span className="font-semibold text-ink">ClinicalTrials.gov</span>
           </p>
         </div>
-        <div className="relative mx-auto w-full max-w-lg rise [animation-delay:.15s]">
+        <figure className="rise relative mx-auto w-full max-w-lg [animation-delay:.15s]">
           {GL ? (
             <Suspense fallback={<EvidenceGraph />}>
               <HeadlineCard />
               <Globe3D className="aspect-square w-full" />
-              <p className="pointer-events-none absolute bottom-2 right-2 rounded-full border border-white/10 bg-navy/70 px-3 py-1 text-xs text-slate-400">Drag to explore</p>
             </Suspense>
           ) : <EvidenceGraph />}
-        </div>
+          <figcaption className="figcap mt-3 border-t border-line pt-2"><b>Fig. 1</b> — Where the evidence lives. Country markers on Natural Earth landmasses; drag to rotate.</figcaption>
+        </figure>
       </section>
 
       <section aria-label="How RareFind works">
-        <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <p className="kicker mb-5">How it works</p>
+        <ol className="grid grid-cols-2 border-t border-ink lg:grid-cols-5">
           {FLOW.map(([t, d, href], i) => (
-            <li key={t} className={`relative ${i === FLOW.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
-              <a href={href} className="glass group block h-full rounded-2xl p-4 transition hover:-translate-y-1 hover:border-teal/40">
-                <span className="mb-3 grid size-9 place-items-center rounded-lg bg-teal/10 font-display text-sm font-bold text-teal">{i + 1}</span>
-                <p className="font-display font-semibold text-white group-hover:text-teal">{t}</p>
-                <p className="mt-1 text-sm text-slate-400">{d}</p>
+            <li key={t} className={`border-b border-line lg:border-b-0 ${i % 2 === 0 ? "border-r" : ""} lg:border-r ${i === FLOW.length - 1 ? "col-span-2 border-r-0 lg:col-span-1" : ""}`}>
+              <a href={href} className="group block h-full p-5 transition hover:bg-ivory">
+                <span className="font-display text-4xl font-normal italic text-accent">{i + 1}</span>
+                <p className="mt-3 font-display text-xl font-medium text-ink">{t}</p>
+                <p className="mt-1 text-sm text-muted">{d}</p>
               </a>
-              {i < FLOW.length - 1 && <span aria-hidden className="absolute -right-2.5 top-1/2 z-10 hidden -translate-y-1/2 text-teal/60 lg:block">→</span>}
             </li>
           ))}
         </ol>
       </section>
 
       <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionTitle sub="Disease records from the Monarch Initiative knowledge graph.">Explore rare diseases</SectionTitle>
-          <a href="#/diseases" className="mb-5 text-sm font-semibold text-teal hover:underline">Open Disease Explorer →</a>
-        </div>
+        {head("Disease records", "Explore rare diseases", "From the Monarch Initiative knowledge graph.", "#/diseases", "Open Disease Explorer")}
         {featured.loading ? <Loading rows={2} /> : featured.error ? <ErrorState message={featured.error} retry={featured.retry} /> : (
           <>
-            <div className="mb-3"><DataBadge sample={featured.data!.sample} source="Monarch Initiative" /></div>
+            <div className="mb-4"><DataBadge sample={featured.data!.sample} source="Monarch Initiative" /></div>
             {featured.data!.data.length ? (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{featured.data!.data.map((d) => <DiseaseCard key={d.id} d={d} />)}</div>
             ) : <Empty>No diseases could be loaded right now.</Empty>}
@@ -97,14 +100,11 @@ export default function Home() {
       </section>
 
       <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionTitle sub="The newest rare-disease papers indexed by Europe PMC.">Research discovery</SectionTitle>
-          <a href="#/research" className="mb-5 text-sm font-semibold text-teal hover:underline">Open Research Explorer →</a>
-        </div>
+        {head("Latest research", "Research discovery", "The newest rare-disease papers indexed by Europe PMC.", "#/research", "Open Research Explorer")}
         {papers.loading ? <Loading /> : papers.error ? <ErrorState message={papers.error} retry={papers.retry} /> : (
           papers.data!.papers.length ? (
             <>
-              <div className="mb-3"><LiveBadge source="Europe PMC" /></div>
+              <div className="mb-4"><LiveBadge source="Europe PMC" /></div>
               <div className="grid gap-4 lg:grid-cols-3">{papers.data!.papers.map((p) => <PaperCard key={p.id} p={p} abstract={false} />)}</div>
             </>
           ) : <Empty>Europe PMC returned no recent papers.</Empty>
@@ -112,22 +112,21 @@ export default function Home() {
       </section>
 
       <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <SectionTitle sub="Europe PMC records on rare diseases, by author affiliation country.">Global evidence</SectionTitle>
-          <a href="#/map" className="mb-5 text-sm font-semibold text-teal hover:underline">Open Evidence Map →</a>
-        </div>
+        {head("Global evidence", "Where the research comes from", "Europe PMC records on rare diseases, by author affiliation country.", "#/map", "Open Evidence Map")}
         <CountryMap q="" compact />
+        <p className="figcap mt-3"><b>Fig. 2</b> — Records per country. Darker means more; orange outline marks the selected country; hatched means the count is unavailable, not zero.</p>
       </section>
 
-      <section>
-        <Card className="glass-strong p-8 md:p-10">
-          <SectionTitle>Our mission</SectionTitle>
-          <div className="grid gap-6 text-slate-300 md:grid-cols-3">
-            <p>A rare disease makes the news when a family crowdfunds a costly drug or a breakthrough is announced. Then the coverage stops — but the patients, and the research, carry on.</p>
-            <p>Knowledge about rare diseases is scattered across ontologies, journals and trial registries, in many countries and languages. That fragmentation keeps families and clinicians from finding what already exists.</p>
-            <p>RareFind connects those public sources in one place and links every fact back to where it came from, so the evidence stays discoverable long after the headlines fade.</p>
-          </div>
-        </Card>
+      <section className="-mx-4 bg-ink px-6 py-14 text-cream md:-mx-10 md:px-14 md:py-20">
+        <p className="kicker mb-6 !text-cream/50">Our mission</p>
+        <p className="max-w-4xl font-display text-3xl font-normal leading-tight md:text-5xl">
+          A rare disease makes the news for a moment. <em className="text-accent">The patients, and the research, carry on.</em>
+        </p>
+        <div className="mt-10 grid gap-8 border-t border-cream/20 pt-8 text-cream/75 md:grid-cols-3">
+          <p>Coverage arrives when a family crowdfunds a costly drug or a breakthrough is announced. Then it stops, while the questions remain.</p>
+          <p>Knowledge about rare diseases is scattered across ontologies, journals and trial registries, in many countries and languages. That keeps families and clinicians from finding what already exists.</p>
+          <p>RareFind connects those public sources in one place and links every fact back to where it came from, so the evidence stays discoverable long after the headlines fade.</p>
+        </div>
       </section>
     </div>
   );

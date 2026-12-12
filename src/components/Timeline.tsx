@@ -19,19 +19,20 @@ export default function Timeline({ q }: { q: string }) {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-end gap-x-8 gap-y-3">
-        <div><p className="font-display text-3xl font-bold text-teal">{total.toLocaleString()}</p><p className="text-xs text-slate-400">papers {FROM}–{NOW}</p></div>
-        {last != null && <div><p className="font-display text-3xl font-bold text-white">{last.toLocaleString()}</p><p className="text-xs text-slate-400">published in {NOW - 1}</p></div>}
+        <div><p className="font-display text-5xl font-medium text-ink">{total.toLocaleString()}</p><p className="text-xs text-muted">papers {FROM}–{NOW}</p></div>
+        {last != null && <div><p className="font-display text-5xl font-medium text-accent">{last.toLocaleString()}</p><p className="text-xs text-muted">published in {NOW - 1}</p></div>}
         <LiveBadge source="Europe PMC" />
       </div>
-      <div className="flex h-40 items-end gap-1 sm:gap-1.5" role="img" aria-label={`Papers per year, ${FROM} to ${NOW}: ${years.map((x) => `${x.y}: ${x.n ?? "unavailable"}`).join(", ")}`}>
+      <div className="flex h-44 items-end gap-1 border-b border-ink sm:gap-1.5" role="img" aria-label={`Papers per year, ${FROM} to ${NOW}: ${years.map((x) => `${x.y}: ${x.n ?? "unavailable"}`).join(", ")}`}>
         {years.map(({ y, n }) => (
           <div key={y} className="group relative flex h-full flex-1 flex-col justify-end">
-            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded bg-raised px-2 py-1 text-xs text-white group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
-            <div className={`rounded-t ${n === null ? "h-1 bg-slate-600" : y === NOW ? "bg-teal/40" : "bg-gradient-to-t from-teal/50 to-teal"}`} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
+            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-ink px-2 py-1 text-xs text-cream group-hover:block">{y}: {n?.toLocaleString() ?? "unavailable"}</span>
+            <div className={n === null ? "h-1 bg-muted/40" : y === NOW ? "border border-b-0 border-dashed border-ink" : y === NOW - 1 ? "bg-accent" : "bg-ink"} style={n === null ? undefined : { height: `${Math.max(2, (n / max) * 100)}%` }} />
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-xs text-slate-500"><span>{FROM}</span><span>{NOW} (so far)</span></div>
+      <div className="mt-2 flex justify-between text-xs text-muted"><span>{FROM}</span><span>{NOW} (so far, dashed)</span></div>
+      <p className="figcap mt-4"><b>Fig.</b> — Papers per year mentioning this disease in Europe PMC. Orange marks {NOW - 1}, the last full year.</p>
     </div>
   );
 }

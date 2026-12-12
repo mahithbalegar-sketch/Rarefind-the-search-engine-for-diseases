@@ -13,7 +13,8 @@ export const LATLON: Record<string, [number, number]> = {
   Singapore: [1.35, 103.8], Brazil: [-14.2, -51.9], "South Africa": [-30.6, 22.9], Australia: [-25.3, 133.8], Argentina: [-38.4, -63.6],
 };
 
-const TEAL = new THREE.Color("#35d6c5");
+const ACCENT = new THREE.Color("#c65d32");
+const INK = new THREE.Color("#171717");
 
 export function toVec(lat: number, lon: number, r = 1) {
   const phi = ((90 - lat) * Math.PI) / 180, th = ((lon + 180) * Math.PI) / 180;
@@ -39,14 +40,14 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     scene.add(globe);
 
     // Body + atmosphere
-    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#0b1a33" })));
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 64), new THREE.MeshBasicMaterial({ color: "#efe8da" })));
     const glow = new THREE.Mesh(
-      new THREE.SphereGeometry(1.18, 64, 64),
+      new THREE.SphereGeometry(1.08, 64, 64),
       new THREE.ShaderMaterial({
-        transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
-        uniforms: { c: { value: TEAL } },
+        transparent: true, side: THREE.BackSide, depthWrite: false,
+        uniforms: { c: { value: new THREE.Color("#c9bfae") } },
         vertexShader: "varying vec3 n; void main(){ n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.62 - dot(n, vec3(0,0,1.)), 3.0); gl_FragColor = vec4(c, 1.) * i; }",
+        fragmentShader: "uniform vec3 c; varying vec3 n; void main(){ float i = pow(0.62 - dot(n, vec3(0,0,1.)), 3.0); gl_FragColor = vec4(c, clamp(i * 1.2, 0., .3)); }",
       }),
     );
     scene.add(glow);
@@ -59,37 +60,37 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     }
     const dots = new THREE.BufferGeometry();
     dots.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#7fb3e0", size: 0.012, transparent: true, opacity: 0.18 })));
+    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#77736b", size: 0.01, transparent: true, opacity: 0.25 })));
 
     // Continents (Natural Earth land, 1:110m)
     const landPos = new Float32Array(LAND.length * 3);
     LAND.forEach(([lat, lon], i) => { const v = toVec(lat, lon, 1.003); landPos.set([v.x, v.y, v.z], i * 3); });
     const landGeo = new THREE.BufferGeometry();
     landGeo.setAttribute("position", new THREE.BufferAttribute(landPos, 3));
-    globe.add(new THREE.Points(landGeo, new THREE.PointsMaterial({ color: "#8fe9df", size: 0.022, transparent: true, opacity: 0.85 })));
+    globe.add(new THREE.Points(landGeo, new THREE.PointsMaterial({ color: INK, size: 0.02, transparent: true, opacity: 0.85 })));
 
     // Latitude rings
     for (const lat of [-60, -30, 0, 30, 60]) {
       const ring = new THREE.EllipseCurve(0, 0, Math.cos((lat * Math.PI) / 180), Math.cos((lat * Math.PI) / 180)).getPoints(96);
       const g = new THREE.BufferGeometry().setFromPoints(ring.map((p) => new THREE.Vector3(p.x, Math.sin((lat * Math.PI) / 180), p.y)));
-      globe.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0.16 })));
+      globe.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: "#77736b", transparent: true, opacity: 0.25 })));
     }
 
     // Country markers / spikes
     const vals = counts ? Object.values(counts).filter((v): v is number => v != null) : [];
     const max = Math.max(1, ...vals);
-    const markerMat = new THREE.MeshBasicMaterial({ color: TEAL });
+    const markerMat = new THREE.MeshBasicMaterial({ color: ACCENT });
     for (const [name, [lat, lon]] of Object.entries(LATLON)) {
       const p = toVec(lat, lon, 1.0);
       const n = counts?.[name];
       if (counts && n != null && n > 0) {
         const h = 0.04 + 0.32 * (Math.log1p(n) / Math.log1p(max));
-        const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, h, 8), new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0.9 }));
+        const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, h, 8), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.9 }));
         spike.position.copy(p.clone().multiplyScalar(1 + h / 2));
         spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
         globe.add(spike);
       }
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(counts && n == null ? 0.012 : 0.02, 12, 12), counts && n == null ? new THREE.MeshBasicMaterial({ color: "#475569" }) : markerMat);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(counts && n == null ? 0.012 : 0.02, 12, 12), counts && n == null ? new THREE.MeshBasicMaterial({ color: "#77736b" }) : markerMat);
       dot.position.copy(p);
       globe.add(dot);
     }
@@ -102,7 +103,7 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
         const a = toVec(...LATLON[names[(i * 7) % names.length]]), b = toVec(...LATLON[names[(i * 11 + 3) % names.length]]);
         const mid = a.clone().add(b).normalize().multiplyScalar(1 + a.distanceTo(b) * 0.45);
         const curve = new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(60);
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve), new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0.75 }));
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve), new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.75 }));
         globe.add(line);
         arcs.push({ line, len: curve.length, off: i * 9 });
       }

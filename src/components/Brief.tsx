@@ -44,7 +44,7 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
   return (
     <>
       <p className="sr-only">{full}</p>
-      <p aria-hidden className="text-[17px] leading-relaxed text-slate-100">
+      <p aria-hidden className="font-display text-[19px] leading-[1.6] text-ink md:text-[21px]">
         {sentences.map((s, i) => {
           const start = used + (i ? 1 : 0);
           used = start + s.text.length;
@@ -53,11 +53,11 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
           return (
             <span key={i}>
               {i > 0 && " "}{shown}
-              {shown.length === s.text.length && <sup className="ml-0.5 whitespace-nowrap rounded bg-white/5 px-1 text-[10px] font-medium text-teal">{s.source}</sup>}
+              {shown.length === s.text.length && <sup className="ml-0.5 whitespace-nowrap font-sans text-[10px] font-semibold uppercase tracking-wide text-accent">{s.source}</sup>}
             </span>
           );
         })}
-        {n < full.length && <span className="ml-0.5 inline-block h-5 w-0.5 translate-y-1 animate-pulse bg-teal" />}
+        {n < full.length && <span className="ml-0.5 inline-block h-5 w-0.5 translate-y-1 animate-pulse bg-accent" />}
       </p>
     </>
   );
@@ -75,31 +75,28 @@ export default function Brief({ id, label = "Disease brief", link }: { id: strin
   }
 
   return (
-    <section aria-label={label} className="glass glass-strong relative overflow-hidden rounded-2xl !border-teal/30 p-5 md:p-7">
+    <section aria-label={label} className="glass relative overflow-hidden rounded-sm border-l-[3px] !border-l-accent p-5 md:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-teal/15 text-teal" aria-hidden>
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h11l5 5v11H4zM8 12h8M8 16h5" /></svg>
-        </span>
-        <h2 className="font-display text-lg font-semibold text-white">{label}</h2>
+        <div><p className="kicker">Brief</p><h2 className="font-display text-2xl font-medium text-ink">{label}</h2></div>
         {data && <DataBadge sample={data.sample} source="Monarch · Europe PMC · ClinicalTrials.gov" />}
         {data && (
-          <button onClick={copy} className="ml-auto rounded-lg border border-white/10 px-3 py-2 text-sm text-white hover:border-teal/50" aria-live="polite">
+          <button onClick={copy} className="ml-auto border border-ink px-3 py-2 text-sm font-semibold text-ink hover:bg-ink hover:text-cream" aria-live="polite">
             {copied ? "Copied ✓" : "Copy brief"}
           </button>
         )}
       </div>
       {loading ? (
         <div role="status" className="grid gap-2" aria-label="Writing the brief">
-          {[100, 92, 96, 70].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-white/5" style={{ width: `${w}%` }} />)}
+          {[100, 92, 96, 70].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-ink/[0.04]" style={{ width: `${w}%` }} />)}
         </div>
       ) : error || !data ? (
         <ErrorState message={error ?? "no data"} retry={retry} />
       ) : (
         <>
           <Typed sentences={data.sentences} />
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
             <span>Built only from the linked source records; nothing is generated or inferred.</span>
-            {link && <a href={diseaseHref(id)} className="ml-auto text-sm font-semibold text-teal hover:underline">Open full profile →</a>}
+            {link && <a href={diseaseHref(id)} className="ml-auto text-sm font-semibold text-accent hover:underline">Open full profile →</a>}
           </div>
         </>
       )}
