@@ -19,6 +19,7 @@ describe("monarch", () => {
     const d = mapDisease(entity);
     expect(d.synonyms).toEqual(["Pompe disease", "GSD2"]);
     expect(d.listedIn).toEqual(["Rare", "Orphanet rare"]);
+    expect(mapDisease({ id: "x", name: "y", subsets: ["gard_rare", "nord_rare"] }).listedIn).toEqual(["GARD rare", "NORD rare"]);
     expect(d.genes).toEqual([{ id: "HGNC:4065", name: "GAA" }]);
     expect(d.parents?.[0].id).toBe("MONDO:0002412");
     expect(d.sourceUrl).toBe("https://monarchinitiative.org/MONDO:0009290");

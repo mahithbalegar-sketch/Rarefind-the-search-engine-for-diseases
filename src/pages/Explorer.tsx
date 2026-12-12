@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { searchDiseases } from "../services/monarch";
+import Brief from "../components/Brief";
 import { go, useAsync } from "../lib";
 import { DataBadge, DiseaseCard, Empty, ErrorState, Loading, SearchBar, SectionTitle } from "../components/ui";
 
@@ -33,6 +34,10 @@ export default function Explorer({ q }: { q: string }) {
         {data && !loading && <DataBadge sample={data.sample} source="Monarch Initiative" />}
         {!loading && !error && <span className="ml-auto text-slate-500">{list.length} result{list.length === 1 ? "" : "s"}{q && <> for “{q}”</>}</span>}
       </div>
+
+      {q && !loading && !error && data!.data.length > 0 && (
+        <div className="mt-6"><Brief key={data!.data[0].id} id={data!.data[0].id} label={`Best match for “${q}”`} link /></div>
+      )}
 
       <div className="mt-6">
         {loading ? <Loading rows={4} label="Searching diseases" /> : error ? <ErrorState message={error} retry={retry} /> : list.length ? (

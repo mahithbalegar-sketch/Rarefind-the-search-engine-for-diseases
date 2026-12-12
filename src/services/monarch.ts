@@ -9,7 +9,8 @@ const XREF_URL: Record<string, (n: string) => string> = {
   OMIM: (n) => `https://omim.org/entry/${n}`,
 };
 
-export const pretty = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+export const pretty = (s: string) =>
+  s.replace(/_/g, " ").replace(/\b(gard|nord|mondo|omim)\b/gi, (w) => w.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase());
 
 export function toXref(id: string): Xref {
   const [prefix, n] = id.split(":");
@@ -66,3 +67,6 @@ export async function getDisease(id: string, signal?: AbortSignal): Promise<Resu
     throw e;
   }
 }
+
+/** The name people search by, e.g. "Pompe disease" for "glycogen storage disease II". */
+export const commonName = (d: Disease) => d.synonyms.find((s) => /disease|syndrome/i.test(s) && s.length < 40) ?? d.name;

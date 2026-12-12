@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { getDisease } from "../services/monarch";
+import { commonName, getDisease } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
 import Timeline from "../components/Timeline";
+import Brief from "../components/Brief";
 import { Card, DataBadge, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
@@ -69,7 +70,7 @@ export default function Detail({ id }: { id: string }) {
 
   const d = data.data;
   const monarch = ext(d.sourceUrl, `Monarch Initiative (${d.id})${data.sample ? ", sample copy" : ""}`);
-  const name = d.synonyms.find((s) => /disease|syndrome/i.test(s) && s.length < 40) ?? d.name;
+  const name = commonName(d);
   const symptoms = allSymptoms ? d.phenotypes : d.phenotypes?.slice(0, 18);
   const related = [...(d.parents ?? []).map((x) => ({ ...x, kind: "Broader" })), ...(d.children ?? []).map((x) => ({ ...x, kind: "Subtype" }))];
   const NAVS = [["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["timeline", "Timeline"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
@@ -92,6 +93,8 @@ export default function Detail({ id }: { id: string }) {
           ))}
         </dl>
       </header>
+
+      <Brief id={d.id} />
 
       <p role="note" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-sm text-amber-100">{DISCLAIMER}</p>
 
