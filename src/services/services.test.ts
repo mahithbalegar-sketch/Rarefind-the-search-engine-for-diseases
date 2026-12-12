@@ -49,7 +49,12 @@ describe("europepmc", () => {
 
 test("trials: maps study", () => {
   const s = mapStudy({ protocolSection: { identificationModule: { nctId: "NCT1", briefTitle: "T" }, statusModule: { overallStatus: "ACTIVE_NOT_RECRUITING", startDateStruct: { date: "2021-03" } }, designModule: { phases: ["PHASE_3"] } } });
-  expect(s).toEqual({ id: "NCT1", title: "T", status: "active not recruiting", phase: "PHASE 3", start: "2021-03", url: "https://clinicaltrials.gov/study/NCT1" });
+  expect(s).toEqual({ id: "NCT1", title: "T", status: "active not recruiting", phase: "Phase 3", start: "2021-03", url: "https://clinicaltrials.gov/study/NCT1" });
+});
+
+test("trial phase labels", async () => {
+  const { phaseLabel } = await import("./trials");
+  expect(["PHASE3", "PHASE_3", "EARLY_PHASE1"].map(phaseLabel)).toEqual(["Phase 3", "Phase 3", "Early phase 1"]);
 });
 
 test("hash routing", () => {

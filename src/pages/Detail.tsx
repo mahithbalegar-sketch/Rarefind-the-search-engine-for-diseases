@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getDisease } from "../services/monarch";
 import { searchPapers } from "../services/europepmc";
 import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
+import Timeline from "../components/Timeline";
 import { Card, DataBadge, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
@@ -61,16 +62,17 @@ function Studies({ name }: { name: string }) {
 export default function Detail({ id }: { id: string }) {
   const { data, error, loading, retry } = useAsync((s) => getDisease(id, s), [id]);
   const [allSymptoms, setAllSymptoms] = useState(false);
+  useEffect(() => { if (data) document.title = `${data.data.name} — RareFind`; }, [data]);
 
   if (loading) return <Loading rows={4} label="Loading disease record" />;
-  if (error || !data) return <ErrorState message={error ?? "not found"} retry={retry}><a href="#/diseases" className="text-teal underline">Back to Disease Explorer</a></ErrorState>;
+  if (error || !data) return <ErrorState message={/HTTP 404/.test(error ?? "") ? `no disease record found with ID ${id}` : error ?? "not found"} retry={retry}><a href="#/diseases" className="text-teal underline">Back to Disease Explorer</a></ErrorState>;
 
   const d = data.data;
   const monarch = ext(d.sourceUrl, `Monarch Initiative (${d.id})${data.sample ? ", sample copy" : ""}`);
   const name = d.synonyms.find((s) => /disease|syndrome/i.test(s) && s.length < 40) ?? d.name;
   const symptoms = allSymptoms ? d.phenotypes : d.phenotypes?.slice(0, 18);
   const related = [...(d.parents ?? []).map((x) => ({ ...x, kind: "Broader" })), ...(d.children ?? []).map((x) => ({ ...x, kind: "Subtype" }))];
-  const NAVS = [["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
+  const NAVS = [["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["timeline", "Timeline"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
 
   return (
     <div className="grid gap-6">
@@ -78,7 +80,7 @@ export default function Detail({ id }: { id: string }) {
       <header className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-raised via-surface to-navy p-6 md:p-10">
         <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-teal/10 blur-3xl" />
         <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}<DataBadge sample={data.sample} source="Monarch Initiative" /></div>
-        <h1 className="relative font-display text-3xl font-bold capitalize tracking-tight text-white md:text-5xl">{d.name}</h1>
+        <h1 className="relative font-display text-3xl font-bold first-letter:uppercase tracking-tight text-white md:text-5xl">{d.name}</h1>
         {name !== d.name && <p className="relative mt-2 text-lg text-slate-300">Also known as {name}</p>}
         <p className="relative mt-2 font-mono text-sm text-slate-500">{d.id}</p>
         <dl className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -128,11 +130,16 @@ export default function Detail({ id }: { id: string }) {
         <Papers q={`"${name}" AND (diagnosis OR diagnostic)`} size={2} />
       </Section>
 
+      <Section id="timeline" title="After the headlines: research by year" source="Europe PMC">
+        <p className="mb-5 text-slate-300">News coverage of a rare disease comes and goes. This shows how many papers about it were published each year.</p>
+        <Timeline q={`"${name}"`} />
+      </Section>
+
       <Section id="papers" title="Research papers" source="Europe PMC"><Papers q={`"${name}"`} /></Section>
       <Section id="studies" title="Clinical studies" source="ClinicalTrials.gov"><Studies name={name} /></Section>
 
       <Section id="related" title="Related diseases" source={monarch}>
-        {related.length ? <ul className="grid gap-2 sm:grid-cols-2">{related.map((r) => <li key={r.kind + r.id}><a href={diseaseHref(r.id)} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-4 py-3 hover:border-teal/40"><span className="capitalize text-slate-200">{r.name}</span><span className="shrink-0 text-xs text-slate-500">{r.kind}</span></a></li>)}</ul> : <p className="text-slate-400">No related diseases recorded.</p>}
+        {related.length ? <ul className="grid gap-2 sm:grid-cols-2">{related.map((r) => <li key={r.kind + r.id}><a href={diseaseHref(r.id)} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-4 py-3 hover:border-teal/40"><span className="text-slate-200 first-letter:uppercase">{r.name}</span><span className="shrink-0 text-xs text-slate-500">{r.kind}</span></a></li>)}</ul> : <p className="text-slate-400">No related diseases recorded.</p>}
       </Section>
 
       <Section id="sources" title="Source references">

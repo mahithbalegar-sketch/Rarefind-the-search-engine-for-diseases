@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { landPoints } from "./land";
+
+const LAND = landPoints(); // computed once per page load
 
 // Approximate country centroids [lat, lon] for the markers. Not a geographic dataset.
 export const LATLON: Record<string, [number, number]> = {
@@ -49,14 +52,21 @@ export default function Globe3D({ counts, className = "" }: { counts?: Record<st
     scene.add(glow);
 
     // Dotted surface (Fibonacci sphere)
-    const N = 2600, pts = new Float32Array(N * 3);
+    const N = 1800, pts = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), t = i * Math.PI * (3 - Math.sqrt(5));
       pts.set([Math.cos(t) * r, y, Math.sin(t) * r], i * 3);
     }
     const dots = new THREE.BufferGeometry();
     dots.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#7fb3e0", size: 0.02, transparent: true, opacity: 0.7, sizeAttenuation: true })));
+    globe.add(new THREE.Points(dots, new THREE.PointsMaterial({ color: "#7fb3e0", size: 0.012, transparent: true, opacity: 0.18 })));
+
+    // Continents (Natural Earth land, 1:110m)
+    const landPos = new Float32Array(LAND.length * 3);
+    LAND.forEach(([lat, lon], i) => { const v = toVec(lat, lon, 1.003); landPos.set([v.x, v.y, v.z], i * 3); });
+    const landGeo = new THREE.BufferGeometry();
+    landGeo.setAttribute("position", new THREE.BufferAttribute(landPos, 3));
+    globe.add(new THREE.Points(landGeo, new THREE.PointsMaterial({ color: "#8fe9df", size: 0.022, transparent: true, opacity: 0.85 })));
 
     // Latitude rings
     for (const lat of [-60, -30, 0, 30, 60]) {

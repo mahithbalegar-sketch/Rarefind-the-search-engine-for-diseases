@@ -50,7 +50,11 @@ export default function App() {
   const { path, params } = useRoute();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    setOpen(false);
+    const t = { "/": "", "/diseases": "Disease Explorer", "/research": "Research Explorer", "/map": "Global Evidence Map", "/about": "About" }[path];
+    if (t !== undefined) document.title = t ? `${t} — RareFind` : "RareFind — Beyond the headlines. Into the evidence.";
+  }, [path]);
 
   let page;
   if (path === "/") page = <Home />;

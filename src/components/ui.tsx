@@ -90,7 +90,7 @@ export function DiseaseCard({ d }: { d: Disease }) {
     <Card tilt className="group relative flex flex-col overflow-hidden transition duration-200 will-change-transform hover:border-teal/30 hover:shadow-[0_12px_40px_rgba(53,214,197,0.08)]">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal/60 to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="mb-2 flex flex-wrap gap-1.5">{d.listedIn.slice(0, 2).map((l) => <Tag key={l}>{l}</Tag>)}</div>
-      <h3 className="font-display text-lg font-semibold capitalize text-white group-hover:text-teal">{d.name}</h3>
+      <h3 className="font-display text-lg font-semibold first-letter:uppercase text-white group-hover:text-teal">{d.name}</h3>
       {d.synonyms.length > 0 && <p className="mt-0.5 text-sm text-slate-400">Also: {d.synonyms.slice(0, 3).join(" · ")}</p>}
       <p className="mt-3 line-clamp-3 text-sm text-slate-300">{d.description ?? "No description in the source record."}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">

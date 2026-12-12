@@ -1,5 +1,9 @@
 import { getJson, type Study } from "./types";
 
+/** "PHASE3" / "PHASE_3" / "EARLY_PHASE1" -> "Phase 3" / "Early phase 1" */
+export const phaseLabel = (p: string) =>
+  p.replace(/_/g, " ").toLowerCase().replace(/phase\s*(\d)/, "phase $1").replace(/^\w/, (c) => c.toUpperCase());
+
 export function mapStudy(s: any): Study {
   const p = s.protocolSection ?? {};
   const id = p.identificationModule?.nctId;
@@ -7,7 +11,7 @@ export function mapStudy(s: any): Study {
     id,
     title: p.identificationModule?.briefTitle ?? id,
     status: p.statusModule?.overallStatus?.replace(/_/g, " ").toLowerCase(),
-    phase: p.designModule?.phases?.join(", ").replace(/_/g, " "),
+    phase: p.designModule?.phases?.filter((x: string) => x !== "NA").map(phaseLabel).join(", ") || undefined,
     start: p.statusModule?.startDateStruct?.date,
     url: `https://clinicaltrials.gov/study/${id}`,
   };

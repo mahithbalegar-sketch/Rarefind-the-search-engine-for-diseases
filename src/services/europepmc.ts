@@ -33,15 +33,23 @@ export async function searchPapers(p: PaperQuery, signal?: AbortSignal): Promise
   return { total: j.hitCount ?? 0, papers: (j.resultList?.result ?? []).map(mapPaper) };
 }
 
-/** Papers matching the query with an author affiliation mentioning each country. null = count unavailable, never 0. */
-export async function countByCountry(q: string, countries: string[], signal?: AbortSignal): Promise<Record<string, number | null>> {
-  const out: Record<string, number | null> = {};
-  for (let i = 0; i < countries.length; i += 5) { // 5 at a time to stay under Europe PMC's rate limit
-    await Promise.all(countries.slice(i, i + 5).map((c) =>
-      getJson(`${API}?query=${encodeURIComponent(`(${q}) AND AFF:"${c}"`)}&format=json&resultType=idlist&pageSize=1`, signal)
-        .then((j) => { out[c] = typeof j.hitCount === "number" ? j.hitCount : null; })
-        .catch(() => { if (signal?.aborted) throw new DOMException("aborted", "AbortError"); out[c] = null; }),
+/** Europe PMC hit counts for several queries, 5 at a time (rate limit). null = unavailable, never 0. */
+async function counts<K extends string | number>(queries: [K, string][], signal?: AbortSignal): Promise<Record<K, number | null>> {
+  const out = {} as Record<K, number | null>;
+  for (let i = 0; i < queries.length; i += 5) {
+    await Promise.all(queries.slice(i, i + 5).map(([k, q]) =>
+      getJson(`${API}?query=${encodeURIComponent(q)}&format=json&resultType=idlist&pageSize=1`, signal)
+        .then((j) => { out[k] = typeof j.hitCount === "number" ? j.hitCount : null; })
+        .catch(() => { if (signal?.aborted) throw new DOMException("aborted", "AbortError"); out[k] = null; }),
     ));
   }
   return out;
 }
+
+/** Papers matching the query with an author affiliation mentioning each country. */
+export const countByCountry = (q: string, countries: string[], signal?: AbortSignal) =>
+  counts(countries.map((c) => [c, `(${q}) AND AFF:"${c}"`] as [string, string]), signal);
+
+/** Papers matching the query published in each year from `from` to `to`. */
+export const countByYear = (q: string, from: number, to: number, signal?: AbortSignal) =>
+  counts(Array.from({ length: to - from + 1 }, (_, i) => [from + i, `(${q}) AND PUB_YEAR:${from + i}`] as [number, string]), signal);
