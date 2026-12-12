@@ -1,0 +1,140 @@
+import { useState, type ReactNode } from "react";
+import { getDisease } from "../services/monarch";
+import { searchPapers } from "../services/europepmc";
+import { searchStudies, trialsSearchUrl } from "../services/trials";
+import { diseaseHref, useAsync } from "../lib";
+import { Card, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, SampleBadge, Tag } from "../components/ui";
+
+const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
+  <section id={id} className="scroll-mt-24">
+    <Card>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
+        {source && <span className="text-xs text-slate-500">Source: {source}</span>}
+      </div>
+      {children}
+    </Card>
+  </section>
+);
+
+const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noreferrer" className="underline hover:text-teal">{label}</a>;
+
+function Papers({ q, size = 4 }: { q: string; size?: number }) {
+  const { data, error, loading, retry } = useAsync((s) => searchPapers({ q, size }, s), [q]);
+  if (loading) return <Loading rows={2} label="Loading papers" />;
+  if (error) return <ErrorState message={error} retry={retry} />;
+  if (!data!.papers.length) return <Empty>No indexed papers found.</Empty>;
+  return (
+    <>
+      <div className="grid gap-3 md:grid-cols-2">{data!.papers.map((p) => <PaperCard key={p.id} p={p} abstract={false} />)}</div>
+      <a href={`#/research?q=${encodeURIComponent(q)}`} className="mt-4 inline-block text-sm font-semibold text-teal hover:underline">All {data!.total.toLocaleString()} papers in Research Explorer →</a>
+    </>
+  );
+}
+
+function Studies({ name }: { name: string }) {
+  const { data, error, loading, retry } = useAsync((s) => searchStudies(name, s), [name]);
+  const link = ext(trialsSearchUrl(name), "Search ClinicalTrials.gov directly ↗");
+  if (loading) return <Loading rows={2} label="Loading clinical studies" />;
+  if (error) return <ErrorState message={error} retry={retry}>{link}</ErrorState>;
+  if (!data!.studies.length) return <Empty>No registered studies found for this name. {link}</Empty>;
+  return (
+    <>
+      <ul className="grid gap-3">
+        {data!.studies.map((s) => (
+          <li key={s.id} className="rounded-xl border border-white/[0.06] bg-navy/40 p-4">
+            <a href={s.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:text-teal">{s.title}</a>
+            <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-400">
+              <span className="font-mono">{s.id}</span>
+              {s.status && <Tag>{s.status}</Tag>}
+              {s.phase && <span>{s.phase}</span>}
+              {s.start && <span>Started {s.start}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-slate-400">{data!.total ? `${data!.total.toLocaleString()} registered studies in total. ` : ""}{link}</p>
+    </>
+  );
+}
+
+export default function Detail({ id }: { id: string }) {
+  const { data, error, loading, retry } = useAsync((s) => getDisease(id, s), [id]);
+  const [allSymptoms, setAllSymptoms] = useState(false);
+
+  if (loading) return <Loading rows={4} label="Loading disease record" />;
+  if (error || !data) return <ErrorState message={error ?? "not found"} retry={retry}><a href="#/diseases" className="text-teal underline">Back to Disease Explorer</a></ErrorState>;
+
+  const d = data.data;
+  const monarch = ext(d.sourceUrl, `Monarch Initiative (${d.id})`);
+  const name = d.synonyms.find((s) => /disease|syndrome/i.test(s) && s.length < 40) ?? d.name;
+  const symptoms = allSymptoms ? d.phenotypes : d.phenotypes?.slice(0, 18);
+  const related = [...(d.parents ?? []).map((x) => ({ ...x, kind: "Broader" })), ...(d.children ?? []).map((x) => ({ ...x, kind: "Subtype" }))];
+  const NAVS = [["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
+
+  return (
+    <div className="grid gap-6">
+      <a href="#/diseases" className="text-sm text-slate-400 hover:text-teal">← Disease Explorer</a>
+      <header>
+        <div className="mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}{data.sample && <SampleBadge />}</div>
+        <h1 className="font-display text-3xl font-bold capitalize text-white md:text-5xl">{d.name}</h1>
+        {name !== d.name && <p className="mt-2 text-lg text-slate-300">Also known as {name}</p>}
+        <p className="mt-2 font-mono text-sm text-slate-500">{d.id}</p>
+      </header>
+
+      <p role="note" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-sm text-amber-100">{DISCLAIMER}</p>
+
+      <nav aria-label="Sections" className="sticky top-[65px] z-10 -mx-4 flex gap-1 overflow-x-auto bg-navy/90 px-4 py-2 backdrop-blur md:mx-0 md:px-0">
+        {NAVS.map(([h, l]) => <a key={h} href={`#/disease/${encodeURIComponent(d.id)}`} onClick={(e) => { e.preventDefault(); document.getElementById(h)?.scrollIntoView({ behavior: "smooth" }); }} className="shrink-0 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-teal">{l}</a>)}
+      </nav>
+
+      <Section id="overview" title="Overview" source={monarch}>
+        <p className="text-slate-200">{d.description ?? "The source record has no description for this disease."}</p>
+      </Section>
+
+      <Section id="names" title="Alternative names" source={monarch}>
+        {d.synonyms.length ? <div className="flex flex-wrap gap-2">{d.synonyms.map((s) => <span key={s} className="rounded-lg bg-white/5 px-3 py-1.5 text-sm text-slate-200">{s}</span>)}</div> : <p className="text-slate-400">No alternative names in the source record.</p>}
+      </Section>
+
+      <Section id="symptoms" title={`Symptoms and clinical features${d.phenotypeCount ? ` (${d.phenotypeCount})` : ""}`} source={<>{monarch}, Human Phenotype Ontology terms</>}>
+        {symptoms?.length ? (
+          <>
+            <ul className="grid gap-x-6 gap-y-2 text-sm text-slate-200 sm:grid-cols-2 lg:grid-cols-3">{symptoms.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" />{p}</li>)}</ul>
+            {(d.phenotypes?.length ?? 0) > 18 && <button onClick={() => setAllSymptoms(!allSymptoms)} className="mt-4 text-sm font-semibold text-teal hover:underline">{allSymptoms ? "Show fewer" : `Show all ${d.phenotypes!.length}`}</button>}
+            {data.sample && d.phenotypeCount && <p className="mt-3 text-sm text-slate-500">Sample shows {d.phenotypes!.length} of {d.phenotypeCount}; the live record lists all.</p>}
+            <p className="mt-3 text-xs text-slate-500">Features recorded across patients with this disease; not every patient has every feature.</p>
+          </>
+        ) : <p className="text-slate-400">No clinical features recorded for this exact term. Check its subtypes under Related diseases.</p>}
+      </Section>
+
+      <Section id="genes" title="Associated genes" source={monarch}>
+        {d.genes?.length ? <div className="flex flex-wrap gap-2">{d.genes.map((g) => <a key={g.id} href={`https://monarchinitiative.org/${g.id}`} target="_blank" rel="noreferrer" className="rounded-lg border border-teal/25 bg-teal/10 px-3 py-1.5 font-mono text-sm text-teal hover:bg-teal/20">{g.name} <span className="text-teal/60">{g.id}</span></a>)}</div> : <p className="text-slate-400">No causal gene recorded for this term.</p>}
+      </Section>
+
+      <Section id="diagnosis" title="Diagnosis information" source="Europe PMC; Orphanet">
+        <p className="mb-4 text-slate-300">RareFind doesn't summarise diagnostic criteria. Below are reference pages and the most relevant research on diagnosing this disease.</p>
+        <div className="mb-4 flex flex-wrap gap-3 text-sm">
+          {d.xrefs.filter((x) => x.url).map((x) => <a key={x.id} href={x.url} target="_blank" rel="noreferrer" className="rounded-lg border border-white/10 px-3 py-2 text-slate-200 hover:border-teal/50 hover:text-teal">{x.id.split(":")[0]} reference page ↗</a>)}
+        </div>
+        <Papers q={`"${name}" AND (diagnosis OR diagnostic)`} size={2} />
+      </Section>
+
+      <Section id="papers" title="Research papers" source="Europe PMC"><Papers q={`"${name}"`} /></Section>
+      <Section id="studies" title="Clinical studies" source="ClinicalTrials.gov"><Studies name={name} /></Section>
+
+      <Section id="related" title="Related diseases" source={monarch}>
+        {related.length ? <ul className="grid gap-2 sm:grid-cols-2">{related.map((r) => <li key={r.kind + r.id}><a href={diseaseHref(r.id)} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] px-4 py-3 hover:border-teal/40"><span className="capitalize text-slate-200">{r.name}</span><span className="shrink-0 text-xs text-slate-500">{r.kind}</span></a></li>)}</ul> : <p className="text-slate-400">No related diseases recorded.</p>}
+      </Section>
+
+      <Section id="sources" title="Source references">
+        <ul className="grid gap-2 text-sm text-slate-300">
+          <li>Disease record: {monarch} — integrates MONDO, Orphanet, OMIM and the Human Phenotype Ontology.</li>
+          {d.xrefs.length > 0 && <li>Identifiers: {d.xrefs.map((x, i) => <span key={x.id}>{i > 0 && ", "}{x.url ? ext(x.url, x.id) : <span className="font-mono">{x.id}</span>}</span>)}</li>}
+          <li>Research papers: {ext(`https://europepmc.org/search?query=${encodeURIComponent(`"${name}"`)}`, "Europe PMC")}</li>
+          <li>Clinical studies: {ext(trialsSearchUrl(name), "ClinicalTrials.gov")}</li>
+        </ul>
+        <p className="mt-4 text-xs text-slate-500">{DISCLAIMER}</p>
+      </Section>
+    </div>
+  );
+}
