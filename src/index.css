@@ -13,3 +13,18 @@ html { scroll-padding-top: 80px; }
 body { @apply bg-navy text-slate-100 antialiased; }
 :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* atmosphere: soft teal glow over a faint dot grid */
+body {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(53 214 197 / 0.10), transparent 60%),
+    radial-gradient(40rem 30rem at -10% 30%, rgb(56 120 255 / 0.07), transparent 60%),
+    radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+}
+@keyframes flow { to { stroke-dashoffset: -28; } }
+@keyframes pulse-ring { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes fadeHeadline { 0%, 30% { opacity: .95; transform: rotate(-3deg) translateY(0); } 70%, 100% { opacity: .25; transform: rotate(-3deg) translateY(6px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s ease-out both; }

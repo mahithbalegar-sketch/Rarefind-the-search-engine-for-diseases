@@ -24,7 +24,7 @@ export function SearchBar({ initial = "", onSearch, placeholder = "Search diseas
 }
 
 export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-white/[0.06] bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] ${className}`}>{children}</div>
+  <div className={`rounded-2xl border border-white/[0.06] bg-surface/80 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-sm ${className}`}>{children}</div>
 );
 
 export const Tag = ({ children }: { children: ReactNode }) => (
@@ -70,9 +70,10 @@ export const ErrorState = ({ message, retry, children }: { message: string; retr
 export function DiseaseCard({ d }: { d: Disease }) {
   const code = d.xrefs.find((x) => x.id.startsWith("Orphanet"))?.id;
   return (
-    <Card className="flex flex-col transition hover:-translate-y-0.5 hover:border-teal/30">
+    <Card className="group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-teal/30 hover:shadow-[0_12px_40px_rgba(53,214,197,0.08)]">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal/60 to-transparent opacity-0 transition group-hover:opacity-100" />
       <div className="mb-2 flex flex-wrap gap-1.5">{d.listedIn.slice(0, 2).map((l) => <Tag key={l}>{l}</Tag>)}</div>
-      <h3 className="font-display text-lg font-semibold capitalize text-white">{d.name}</h3>
+      <h3 className="font-display text-lg font-semibold capitalize text-white group-hover:text-teal">{d.name}</h3>
       {d.synonyms.length > 0 && <p className="mt-0.5 text-sm text-slate-400">Also: {d.synonyms.slice(0, 3).join(" · ")}</p>}
       <p className="mt-3 line-clamp-3 text-sm text-slate-300">{d.description ?? "No description in the source record."}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">
@@ -85,7 +86,7 @@ export function DiseaseCard({ d }: { d: Disease }) {
 
 export function PaperCard({ p, abstract = true }: { p: Paper; abstract?: boolean }) {
   return (
-    <Card>
+    <Card className="border-l-2 border-l-teal/40 transition hover:border-l-teal">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
         <Tag>{SOURCES[p.source] ?? p.source}</Tag>
         {p.date ?? p.year}

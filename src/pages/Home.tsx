@@ -4,8 +4,16 @@ import type { Disease } from "../services/types";
 import { go, useAsync } from "../lib";
 import { Card, DiseaseCard, Empty, ErrorState, Loading, PaperCard, SampleBadge, SearchBar, SectionTitle } from "../components/ui";
 import CountryMap from "../components/CountryMap";
+import EvidenceGraph from "../components/EvidenceGraph";
 
 const FEATURED = ["Pompe disease", "spinal muscular atrophy", "Gaucher disease", "Duchenne muscular dystrophy", "cystic fibrosis", "Huntington disease"];
+const FLOW: [string, string, string][] = [
+  ["Find the disease", "By name, alternative name or ID", "#/diseases"],
+  ["See the biology", "Symptoms and causal genes", "#/diseases?q=Pompe%20disease"],
+  ["Read the research", "Papers and preprints", "#/research"],
+  ["Track the trials", "Registered clinical studies", "#/diseases?q=spinal%20muscular%20atrophy"],
+  ["Map the evidence", "Where research comes from", "#/map"],
+];
 const TOPICS = ["Pompe disease", "SMA", "Fabry disease", "Wilson disease", "Batten disease"];
 
 async function loadFeatured(signal: AbortSignal) {
@@ -21,18 +29,44 @@ export default function Home() {
 
   return (
     <div className="grid gap-16">
-      <section className="relative overflow-hidden rounded-3xl border border-white/[0.06] bg-gradient-to-br from-surface via-navy to-navy px-6 py-14 md:px-12 md:py-20">
+      <section className="relative grid items-center gap-8 overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-surface/90 via-navy/80 to-navy px-6 py-12 md:px-12 md:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-teal/10 blur-3xl" />
-        <p className="relative mb-4 text-sm font-semibold text-teal">After the headlines</p>
-        <h1 className="relative max-w-3xl font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Beyond the headlines. Into the evidence.</h1>
-        <p className="relative mt-5 max-w-2xl text-lg text-slate-300">Explore rare diseases, discover global research and connect the evidence that matters.</p>
-        <div className="relative mt-8 max-w-2xl"><SearchBar big onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
-        <div className="relative mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-          Try:
-          {TOPICS.map((t) => (
-            <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="rounded-full border border-white/10 px-3 py-1.5 text-slate-200 hover:border-teal/50 hover:text-teal">{t}</a>
-          ))}
+        <div className="relative rise">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/25 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
+            <span className="size-1.5 rounded-full bg-teal" /> After the headlines
+          </p>
+          <h1 className="font-display text-4xl font-bold leading-[1.04] tracking-tight text-white md:text-6xl">
+            Beyond the headlines. <span className="bg-gradient-to-r from-teal to-sky-300 bg-clip-text text-transparent">Into the evidence.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-slate-300">Explore rare diseases, discover global research and connect the evidence that matters.</p>
+          <div className="mt-8 max-w-xl"><SearchBar big onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+            Try:
+            {TOPICS.map((t) => (
+              <a key={t} href={`#/diseases?q=${encodeURIComponent(t)}`} className="rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-slate-200 transition hover:border-teal/50 hover:text-teal">{t}</a>
+            ))}
+          </div>
+          <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            Live data from
+            {["Monarch Initiative", "Europe PMC", "ClinicalTrials.gov"].map((x) => <span key={x} className="font-semibold text-slate-300">{x}</span>)}
+          </p>
         </div>
+        <div className="relative mx-auto w-full max-w-lg rise [animation-delay:.15s]"><EvidenceGraph /></div>
+      </section>
+
+      <section aria-label="How RareFind works">
+        <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          {FLOW.map(([t, d, href], i) => (
+            <li key={t} className={`relative ${i === FLOW.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
+              <a href={href} className="group block h-full rounded-2xl border border-white/[0.06] bg-surface/70 p-4 transition hover:-translate-y-0.5 hover:border-teal/40">
+                <span className="mb-3 grid size-9 place-items-center rounded-lg bg-teal/10 font-display text-sm font-bold text-teal">{i + 1}</span>
+                <p className="font-display font-semibold text-white group-hover:text-teal">{t}</p>
+                <p className="mt-1 text-sm text-slate-400">{d}</p>
+              </a>
+              {i < FLOW.length - 1 && <span aria-hidden className="absolute -right-2.5 top-1/2 z-10 hidden -translate-y-1/2 text-teal/60 lg:block">→</span>}
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section>

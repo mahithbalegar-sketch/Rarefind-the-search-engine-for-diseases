@@ -75,11 +75,20 @@ export default function Detail({ id }: { id: string }) {
   return (
     <div className="grid gap-6">
       <a href="#/diseases" className="text-sm text-slate-400 hover:text-teal">← Disease Explorer</a>
-      <header>
-        <div className="mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}{data.sample && <SampleBadge />}</div>
-        <h1 className="font-display text-3xl font-bold capitalize text-white md:text-5xl">{d.name}</h1>
-        {name !== d.name && <p className="mt-2 text-lg text-slate-300">Also known as {name}</p>}
-        <p className="mt-2 font-mono text-sm text-slate-500">{d.id}</p>
+      <header className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-raised via-surface to-navy p-6 md:p-10">
+        <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-teal/10 blur-3xl" />
+        <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}{data.sample && <SampleBadge />}</div>
+        <h1 className="relative font-display text-3xl font-bold capitalize tracking-tight text-white md:text-5xl">{d.name}</h1>
+        {name !== d.name && <p className="relative mt-2 text-lg text-slate-300">Also known as {name}</p>}
+        <p className="relative mt-2 font-mono text-sm text-slate-500">{d.id}</p>
+        <dl className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {([["Alternative names", d.synonyms.length], ["Clinical features", d.phenotypeCount ?? d.phenotypes?.length ?? 0], ["Causal genes", d.genes?.length ?? 0], ["Linked records", d.xrefs.length]] as const).map(([k, v]) => (
+            <div key={k} className="flex flex-col-reverse rounded-xl border border-white/[0.06] bg-navy/40 p-3">
+              <dt className="text-xs text-slate-400">{k}</dt>
+              <dd className="font-display text-2xl font-bold text-teal">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
 
       <p role="note" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-sm text-amber-100">{DISCLAIMER}</p>
