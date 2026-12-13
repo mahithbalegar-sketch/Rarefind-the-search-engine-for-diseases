@@ -4,14 +4,14 @@ import { searchPapers } from "../services/europepmc";
 import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
 import Brief from "../components/Brief";
-import { Card, DataBadge, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
+import { Card, DISCLAIMER, SampleBadge, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
   <section id={id} className="scroll-mt-24">
     <Card>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-2xl font-medium text-fg">{title}</h2>
-        {source && <span className="text-xs text-muted">Source: {source}</span>}
+        
       </div>
       {children}
     </Card>
@@ -77,57 +77,45 @@ export default function Detail({ id }: { id: string }) {
   return (
     <div className="mx-auto grid max-w-4xl gap-6">
       <a href="#/diseases" className="text-sm text-muted hover:text-accent-text">← Back to search</a>
-      <header className="relative border-b border-fg pb-8">
-        <div className="relative mb-3 flex flex-wrap gap-2">{d.listedIn.map((l) => <Tag key={l}>{l}</Tag>)}<DataBadge sample={data.sample} source="Monarch Initiative" /></div>
+      <header className="relative border-b border-fg pb-6">
+        {data.sample && <div className="mb-3"><SampleBadge /></div>}
         <h1 className="relative font-display text-4xl font-medium leading-[1.02] tracking-tight text-fg first-letter:uppercase md:text-7xl">{d.name}</h1>
         {name !== d.name && <p className="relative mt-3 font-display text-2xl italic text-fg/80">Also known as {name}</p>}
-        <p className="relative mt-2 font-mono text-sm text-muted">{d.id}</p>
-        <dl className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {([["Alternative names", d.synonyms.length], ["Clinical features", d.phenotypeCount ?? d.phenotypes?.length ?? 0], ["Causal genes", d.genes?.length ?? 0], ["Linked records", d.xrefs.length]] as const).map(([k, v]) => (
-            <div key={k} className="flex flex-col-reverse border-t border-line pt-3">
-              <dt className="text-xs text-muted">{k}</dt>
-              <dd className="font-display text-4xl font-medium text-fg">{v}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
       <Brief id={d.id} />
 
       <p role="note" className="rounded-sm border border-fg bg-panel px-4 py-3 text-sm text-fg">{DISCLAIMER}</p>
 
-      <nav aria-label="Sections" className="glass sticky top-[72px] z-10 flex gap-1 overflow-x-auto rounded-sm px-2 py-2">
-        {NAVS.map(([h, l]) => <a key={h} href={`#/disease/${encodeURIComponent(d.id)}`} onClick={(e) => { e.preventDefault(); document.getElementById(h)?.scrollIntoView({ behavior: "smooth" }); }} className="shrink-0 rounded-sm px-3 py-2 text-sm text-fg/80 hover:bg-fg/5 hover:text-accent-text">{l}</a>)}
-      </nav>
 
-      <Section id="overview" title="Overview" source={monarch}>
-        <p className="text-lg leading-relaxed text-fg">{d.description ?? "The source record has no description for this disease."}</p>
+      <Section id="overview" title="What it is">
+        <p className="text-lg leading-relaxed text-fg">{d.description ?? "No description is available for this disease."}</p>
       </Section>
 
-      <Section id="names" title="Alternative names" source={monarch}>
-        {d.synonyms.length ? <div className="flex flex-wrap gap-2">{d.synonyms.map((s) => <span key={s} className="rounded-sm bg-fg/[0.04] px-3 py-1.5 text-base text-fg">{s}</span>)}</div> : <p className="text-muted">No alternative names in the source record.</p>}
+      <Section id="names" title="Other names">
+        {d.synonyms.length ? <div className="flex flex-wrap gap-2">{d.synonyms.map((s) => <span key={s} className="rounded-sm bg-fg/[0.04] px-3 py-1.5 text-base text-fg">{s}</span>)}</div> : <p className="text-muted">No other names are recorded.</p>}
       </Section>
 
-      <Section id="symptoms" title={`Symptoms and clinical features${d.phenotypeCount ? ` (${d.phenotypeCount})` : ""}`} source={<>{monarch}, Human Phenotype Ontology terms</>}>
+      <Section id="symptoms" title="Symptoms">
         {symptoms?.length ? (
           <>
             <ul className="grid gap-x-6 gap-y-2.5 text-base text-fg sm:grid-cols-2">{symptoms.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}</ul>
             {(d.phenotypes?.length ?? 0) > 18 && <button onClick={() => setAllSymptoms(!allSymptoms)} className="mt-4 text-sm font-semibold text-accent-text hover:underline">{allSymptoms ? "Show fewer" : `Show all ${d.phenotypes!.length}`}</button>}
             {data.sample && d.phenotypeCount && <p className="mt-3 text-sm text-muted">Sample shows {d.phenotypes!.length} of {d.phenotypeCount}; the live record lists all.</p>}
-            <p className="mt-3 text-xs text-muted">Features recorded across patients with this disease; not every patient has every feature.</p>
+            <p className="mt-3 text-xs text-muted">Not every patient has every symptom.</p>
           </>
-        ) : <p className="text-muted">No clinical features recorded for this exact term. Check its subtypes under Related diseases.</p>}
+        ) : <p className="text-muted">No symptoms are recorded for this exact disease. Check the related diseases below.</p>}
       </Section>
 
-      <Section id="genes" title="Associated genes" source={monarch}>
-        {d.genes?.length ? <div className="flex flex-wrap gap-2">{d.genes.map((g) => <a key={g.id} href={`https://monarchinitiative.org/${g.id}`} target="_blank" rel="noreferrer" className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-sm text-accent-text hover:bg-accent/10">{g.name} <span className="text-accent-text/70">{g.id}</span></a>)}</div> : <p className="text-muted">No causal gene recorded for this term.</p>}
+      <Section id="genes" title="Genes involved">
+        {d.genes?.length ? <div className="flex flex-wrap gap-2">{d.genes.map((g) => <a key={g.id} href={`https://monarchinitiative.org/${g.id}`} target="_blank" rel="noreferrer" className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-sm text-accent-text hover:bg-accent/10">{g.name} </a>)}</div> : <p className="text-muted">No gene is recorded for this disease.</p>}
       </Section>
 
-      <Section id="related" title="Related diseases" source={monarch}>
+      <Section id="related" title="Related diseases">
         {related.length ? <ul className="grid gap-2 sm:grid-cols-2">{related.map((r) => <li key={r.kind + r.id}><a href={diseaseHref(r.id)} className="flex items-center justify-between gap-3 rounded-sm border border-line px-4 py-3 hover:border-fg"><span className="text-fg first-letter:uppercase">{r.name}</span><span className="shrink-0 text-xs text-muted">{r.kind}</span></a></li>)}</ul> : <p className="text-muted">No related diseases recorded.</p>}
       </Section>
 
-      <Section id="sources" title="Source references">
+      <Section id="sources" title="Where this information comes from">
         <ul className="grid gap-2 text-base text-fg/80">
           <li>Disease record: {monarch} — integrates MONDO, Orphanet, OMIM and the Human Phenotype Ontology.</li>
           {d.xrefs.length > 0 && <li>Identifiers: {d.xrefs.map((x, i) => <span key={x.id}>{i > 0 && ", "}{x.url ? ext(x.url, x.id) : <span className="font-mono">{x.id}</span>}</span>)}</li>}

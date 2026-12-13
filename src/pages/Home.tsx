@@ -9,7 +9,7 @@ const GL = typeof window !== "undefined" && webglOk();
 const FLOW: [string, string][] = [
   ["Type a disease", "Its name, another name it goes by, or its ID"],
   ["Read the brief", "A short summary in plain sentences, each with its source"],
-  ["Open the full profile", "Symptoms, genes, related diseases and references"],
+  ["Read the full page", "Symptoms, genes, related diseases and references"],
 ];
 const TOPICS = ["Pompe disease", "SMA", "Fabry disease", "Wilson disease", "Batten disease"];
 
@@ -41,7 +41,7 @@ export default function Home() {
               <Globe3D className="aspect-square w-full" />
             </Suspense>
           ) : <EvidenceGraph />}
-          <figcaption className="figcap mt-3 border-t border-line pt-2"><b>Fig. 1</b> — Where the evidence lives. Country markers on Natural Earth landmasses; drag to rotate.</figcaption>
+          <figcaption className="figcap mt-3 border-t border-line pt-2">Drag the globe to turn it.</figcaption>
         </figure>
       </section>
 

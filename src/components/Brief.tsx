@@ -5,7 +5,7 @@ import { searchStudies } from "../services/trials";
 import { composeBrief, type Sentence } from "../services/brief";
 import { commonName } from "../services/monarch";
 import { diseaseHref, useAsync } from "../lib";
-import { DataBadge, DISCLAIMER, ErrorState } from "./ui";
+import { DISCLAIMER, ErrorState, SampleBadge } from "./ui";
 
 const LAST = new Date().getFullYear() - 1;
 
@@ -53,7 +53,6 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
           return (
             <span key={i}>
               {i > 0 && " "}{shown}
-              {shown.length === s.text.length && <sup className="ml-0.5 whitespace-nowrap font-sans text-[10px] font-semibold uppercase tracking-wide text-accent-text">{s.source}</sup>}
             </span>
           );
         })}
@@ -64,7 +63,7 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
 }
 
 /** Instant, sourced summary of a disease: what a clinician sees right after typing its name. */
-export default function Brief({ id, label = "Disease brief", link }: { id: string; label?: string; link?: boolean }) {
+export default function Brief({ id, label = "Summary", link }: { id: string; label?: string; link?: boolean }) {
   const { data, error, loading, retry } = useAsync((s) => loadBrief(id, s), [id]);
   const [copied, setCopied] = useState(false);
 
@@ -77,11 +76,11 @@ export default function Brief({ id, label = "Disease brief", link }: { id: strin
   return (
     <section aria-label={label} className="glass relative overflow-hidden rounded-sm border-l-[3px] !border-l-accent p-5 md:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div><p className="kicker">Brief</p><h2 className="font-display text-2xl font-medium text-fg">{label}</h2></div>
-        {data && <DataBadge sample={data.sample} source="Monarch · Europe PMC · ClinicalTrials.gov" />}
+        <h2 className="font-display text-2xl font-medium text-fg">{label}</h2>
+        {data?.sample && <SampleBadge />}
         {data && (
           <button onClick={copy} className="ml-auto border border-fg px-3 py-2 text-sm font-semibold text-fg hover:bg-fg hover:text-page" aria-live="polite">
-            {copied ? "Copied ✓" : "Copy brief"}
+            {copied ? "Copied ✓" : "Copy summary"}
           </button>
         )}
       </div>
@@ -93,10 +92,10 @@ export default function Brief({ id, label = "Disease brief", link }: { id: strin
         <ErrorState message={error ?? "no data"} retry={retry} />
       ) : (
         <>
-          <Typed sentences={data.sentences} />
+          {data.sentences.length ? <Typed sentences={data.sentences} /> : <p className="text-lg text-muted">No summary is available for this disease yet.</p>}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-            <span>Built only from the linked source records; nothing is generated or inferred.</span>
-            {link && <a href={diseaseHref(id)} className="ml-auto text-sm font-semibold text-accent-text hover:underline">Open full profile →</a>}
+            <span>Sources: {[...new Set(data.sentences.map((x) => x.source))].join(", ")}. Not written by AI.</span>
+            {link && <a href={diseaseHref(id)} className="ml-auto text-sm font-semibold text-accent-text hover:underline">Read the full page →</a>}
           </div>
         </>
       )}

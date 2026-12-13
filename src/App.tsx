@@ -45,7 +45,6 @@ function NavLinks({ path, onClick, dark }: { path: string; onClick?: () => void;
 export default function App() {
   const { path, params } = useRoute();
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
   useEffect(() => {
     setOpen(false);
     const t = { "/": "", "/diseases": "Search diseases", "/about": "About" }[path];
@@ -74,31 +73,18 @@ export default function App() {
       </aside>
 
       <div className="relative z-10 min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-fg bg-page px-4 py-3 md:px-8">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-fg bg-page px-4 py-3 md:px-8 lg:hidden">
           <div className="text-fg lg:hidden"><Logo /></div>
-          <form role="search" className="ml-auto hidden w-full max-w-sm sm:block" onSubmit={(e) => { e.preventDefault(); go(`/diseases?q=${encodeURIComponent(q.trim())}`); }}>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick search diseases…" aria-label="Quick search diseases"
-              className="h-10 w-full rounded-sm border border-line bg-panel px-3 text-sm text-fg placeholder:text-muted outline-none focus:border-fg" />
-          </form>
           <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label="Menu"
-            className="ml-auto grid size-11 place-items-center rounded-sm border border-line text-fg sm:ml-0 lg:hidden">
+            className="ml-auto grid size-11 place-items-center rounded-sm border border-line text-fg lg:hidden">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d={open ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
           </button>
         </header>
         {open && (
           <div id="mobile-nav" className="glass sticky top-[65px] z-20 m-3 rounded-sm p-4 lg:hidden">
-            <form role="search" className="mb-3 sm:hidden" onSubmit={(e) => { e.preventDefault(); go(`/diseases?q=${encodeURIComponent(q.trim())}`); }}>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick search diseases…" aria-label="Quick search diseases"
-                className="h-11 w-full rounded-sm border border-line bg-panel px-3 text-fg placeholder:text-muted" />
-            </form>
             <NavLinks path={path} onClick={() => setOpen(false)} />
           </div>
         )}
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 border-b border-line px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-muted md:px-10">
-          <span>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-          <span>Rare-disease search</span>
-          <span className="hidden sm:inline">Open data · No sign-in</span>
-        </div>
         <main key={path} className="page mx-auto max-w-6xl px-4 py-10 md:px-10">{page}</main>
         <footer className="mx-auto mt-10 max-w-6xl overflow-hidden border-t border-fg px-4 pt-8 md:px-10">
           <div className="grid gap-8 text-sm sm:grid-cols-3">

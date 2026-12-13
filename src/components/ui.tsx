@@ -33,7 +33,7 @@ export const Tag = ({ children }: { children: ReactNode }) => (
 
 export const SampleBadge = () => (
   <span className="inline-flex items-center gap-1.5 border border-dashed border-fg px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.08em] text-fg" title="The live source was unreachable, so labelled sample data is shown">
-    Sample data · live source unavailable
+    Example record · live data not available here
   </span>
 );
 
@@ -67,8 +67,8 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 
 export const ErrorState = ({ message, retry, children }: { message: string; retry?: () => void; children?: ReactNode }) => (
   <Card className="border-l-[3px] border-l-accent">
-    <p className="kicker mb-1">Source unavailable</p>
-    <p role="alert" className="font-display text-lg text-fg">Couldn't load this data: {message}.</p>
+    <p role="alert" className="font-display text-xl text-fg">We couldn't load this information right now.</p>
+    <p className="mt-1 text-sm text-muted">Please try again in a moment. ({message})</p>
     <div className="mt-3 flex flex-wrap gap-3 text-sm">
       {retry && <button onClick={retry} className="border border-fg px-3 py-2 font-semibold text-fg hover:bg-fg hover:text-panel">Try again</button>}
       {children}
@@ -77,22 +77,13 @@ export const ErrorState = ({ message, retry, children }: { message: string; retr
 );
 
 export function DiseaseCard({ d }: { d: Disease }) {
-  const code = d.xrefs.find((x) => x.id.startsWith("Orphanet"))?.id;
   return (
-    <Card className="group relative flex flex-col overflow-hidden transition duration-200 will-change-transform hover:border-fg hover:">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-px from-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
-      <div className="mb-2 flex flex-wrap gap-1.5">{d.listedIn.slice(0, 2).map((l) => <Tag key={l}>{l}</Tag>)}</div>
-      <h3 className="font-display text-[22px] font-medium leading-tight first-letter:uppercase text-fg">{d.name}</h3>
-      {d.synonyms.length > 0 && <p className="mt-0.5 text-sm text-muted">Also: {d.synonyms.slice(0, 3).join(" · ")}</p>}
-      <p className="mt-3 line-clamp-3 text-sm text-fg/80">{d.description ?? "No description in the source record."}</p>
-      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-        <span className="font-mono text-xs text-muted">
-          {d.id}{code && ` · ${code}`}
-          <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 font-sans text-muted underline hover:text-accent-text">Source ↗</a>
-        </span>
-        <a href={diseaseHref(d.id)} className="shrink-0 whitespace-nowrap rounded-sm px-3 py-2 text-sm font-semibold text-accent-text hover:bg-accent/10">View details →</a>
-      </div>
-    </Card>
+    <a href={diseaseHref(d.id)} className="glass group flex flex-col rounded-sm p-5 hover:border-fg">
+      <h3 className="font-display text-2xl font-medium leading-tight text-fg first-letter:uppercase">{d.name}</h3>
+      {d.synonyms.length > 0 && <p className="mt-1 text-base text-muted">Also called {d.synonyms.slice(0, 2).join(", ")}</p>}
+      <p className="mt-3 line-clamp-3 text-base text-fg/80">{d.description ?? "No description available."}</p>
+      <span className="mt-auto pt-4 text-base font-semibold text-accent-text group-hover:underline">Read about this disease →</span>
+    </a>
   );
 }
 
