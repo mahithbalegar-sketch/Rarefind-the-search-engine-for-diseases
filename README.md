@@ -26,6 +26,16 @@ Requests go straight from the browser. If a source refuses browser requests (COR
 
 RareFind provides research information for educational purposes only. It does not provide medical advice or diagnosis.
 
+## Server functions (Vercel)
+
+| Function | What it does | Env var |
+|---|---|---|
+| `api/pubmed.js` | PubMed paper search (NCBI E-utilities) | `PUBMED_API_KEY` (optional, raises rate limit) |
+| `api/explain.js` | Plain-language explanation of the sourced summary in English, Kannada, Hindi or Telugu, using only those facts | `GROQ_API_KEY` (required), `GROQ_MODEL` (optional) |
+| `api/proxy.js` | Fallback for sources that refuse browser requests; only Monarch, Europe PMC, ClinicalTrials.gov | none |
+
+Keys live only in Vercel environment variables, never in the frontend or the repo.
+
 ## Run
 
 ```bash

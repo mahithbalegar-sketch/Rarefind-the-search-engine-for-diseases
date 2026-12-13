@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { explain } from "../services/ai";
 import { getDisease } from "../services/monarch";
 import { countByYear, searchPapers } from "../services/europepmc";
 import { searchStudies } from "../services/trials";
@@ -66,6 +67,19 @@ function Typed({ sentences }: { sentences: Sentence[] }) {
 export default function Brief({ id, label = "Summary", link }: { id: string; label?: string; link?: boolean }) {
   const { data, error, loading, retry } = useAsync((s) => loadBrief(id, s), [id]);
   const [copied, setCopied] = useState(false);
+  const [lang, setLang] = useState("en");
+  const [ai, setAi] = useState<{ text?: string; error?: string; busy?: boolean }>({});
+  const aiReq = useRef<AbortController | null>(null);
+  useEffect(() => { setAi({}); return () => aiReq.current?.abort(); }, [id]);
+
+  async function simplify() {
+    if (!data) return;
+    aiReq.current?.abort();
+    const ac = (aiReq.current = new AbortController());
+    setAi({ busy: true });
+    try { setAi({ text: await explain(commonName(data.disease), data.sentences.map((x) => x.text), lang, ac.signal) }); }
+    catch (e: any) { if (!ac.signal.aborted) setAi({ error: e.message }); }
+  }
 
   async function copy() {
     if (!data) return;
@@ -94,9 +108,31 @@ export default function Brief({ id, label = "Summary", link }: { id: string; lab
         <>
           {data.sentences.length ? <Typed sentences={data.sentences} /> : <p className="text-lg text-muted">No summary is available for this disease yet.</p>}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-            <span>Sources: {[...new Set(data.sentences.map((x) => x.source))].join(", ")}. Not written by AI.</span>
+            <span>Sources: {[...new Set(data.sentences.map((x) => x.source))].join(", ")}. This summary is assembled from the records, not written by AI.</span>
             {link && <a href={diseaseHref(id)} className="ml-auto text-sm font-semibold text-accent-text hover:underline">Read the full page →</a>}
           </div>
+          {data.sentences.length > 0 && (
+            <div className="mt-6 border-t border-line pt-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <button onClick={simplify} disabled={ai.busy} className="bg-accent px-5 py-3 text-base font-bold text-white transition hover:bg-[#b4532b] disabled:opacity-60">
+                  {ai.busy ? "Explaining…" : "Explain in simple words"}
+                </button>
+                <label className="flex items-center gap-2 text-base text-muted">in
+                  <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="h-11 border border-line bg-panel px-3 text-fg">
+                    <option value="en">English</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="hi">हिन्दी Hindi</option><option value="te">తెలుగు Telugu</option>
+                  </select>
+                </label>
+              </div>
+              {ai.text && (
+                <div className="mt-5 border-l-[3px] border-accent bg-page/60 p-5" aria-live="polite">
+                  <p className="kicker mb-2">AI explanation · written by Groq from the facts above</p>
+                  <p className="whitespace-pre-line text-lg leading-relaxed text-fg">{ai.text}</p>
+                  <p className="mt-3 text-sm text-muted">AI can make mistakes. Check the facts above and talk to a doctor.</p>
+                </div>
+              )}
+              {ai.error && <p role="alert" className="mt-4 text-base text-accent-text">{ai.error}. The summary above is still correct.</p>}
+            </div>
+          )}
         </>
       )}
     </section>
