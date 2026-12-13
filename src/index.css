@@ -146,3 +146,22 @@ form[role=search] input { transition: box-shadow .25s, border-color .2s; }
 @keyframes film-s2 { 0%, 25% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 29%, 46.5% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: translate(-90%, 10%) rotate(-22deg); } }
 @keyframes film-s3 { 0%, 50% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 54%, 71.5% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; transform: translate(-90%, 10%) rotate(-22deg); } }
 @keyframes film-s4 { 0%, 75% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 79%, 100% { opacity: 1; transform: none; } }
+
+/* Ward scene (real time, 10 s): doors open, monitors beat, one goes flat */
+.ward-door { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--color-side); border: 1px solid var(--color-fg); z-index: 2; backface-visibility: hidden; }
+.ward-door-left { left: 0; border-radius: 14px 0 0 14px; transform-origin: left center; animation: ward-open-l 2.6s .7s cubic-bezier(.6,0,.3,1) both; }
+.ward-door-right { right: 0; border-radius: 0 14px 14px 0; transform-origin: right center; animation: ward-open-r 2.6s .7s cubic-bezier(.6,0,.3,1) both; }
+@keyframes ward-open-l { to { transform: rotateY(-104deg); } }
+@keyframes ward-open-r { to { transform: rotateY(104deg); } }
+.ward-window { position: absolute; left: 50%; top: 26%; width: 26%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 9999px; border: 3px solid var(--color-fg); background: var(--color-panel); }
+@keyframes ward-ecg { to { stroke-dashoffset: -164; } }
+@keyframes ward-out { to { opacity: 0; } }
+@keyframes ward-in { from { opacity: 0; } to { opacity: 1; } }
+.ward-ecg { stroke-dasharray: 60 22; animation: ward-ecg 1.1s linear infinite; }
+.ward-ecg-stop { animation: ward-ecg 1.1s linear infinite, ward-out .5s 6s ease-out forwards; }
+.ward-flat { opacity: 0; animation: ward-in .5s 6.2s ease-out forwards; }
+.ward-dim { animation: ward-dimming 1.2s 6s ease-out forwards; }
+@keyframes ward-dimming { to { fill: #b3ac9f; } }
+@keyframes ward-cap1 { 0% { opacity: 0; transform: translateY(10px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.ward-cap1 { opacity: 0; animation: ward-cap1 3.4s 3s linear forwards; }
+.ward-cap2 { opacity: 0; animation: ward-in .8s 6.7s ease-out forwards; }

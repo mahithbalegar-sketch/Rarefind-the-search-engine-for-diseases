@@ -1,50 +1,70 @@
 import { useEffect, useRef, useState } from "react";
 import Film from "./Film";
-import { playScore } from "./filmSound";
+import Ward from "./Ward";
+import { playScore, playWard } from "./filmSound";
 
-const RATE = 0.5; // the film's CSS timeline is 18 s; played at half speed it runs 36 s
-const BASE = 18.4;
+const RATE = 0.5; // the cards' CSS timeline is 18 s; at half speed it runs 36 s
+const CARDS = 18.4;
+const WARD = 10; // seconds, real time
 
-/** Opening film: plays when the home page is opened, then reveals the site. Skippable; sound needs one click. */
+/** Opening film: ward doors open, then four story cards, then the site. Skippable; sound needs one click. */
 export default function Intro({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const started = useRef(performance.now());
-  const stopSound = useRef<(() => void) | null>(null);
+  const started = useRef(performance.now()); // start of the current phase
+  const rate = useRef(1);
+  const ctx = useRef<AudioContext | null>(null);
+  const mute = useRef<(() => void) | null>(null);
+  const [phase, setPhase] = useState<"ward" | "cards">("ward");
   const [leaving, setLeaving] = useState(false);
   const [sound, setSound] = useState(false);
 
+  const play = (p: "ward" | "cards") => {
+    if (!ctx.current) return;
+    mute.current?.();
+    const t = (performance.now() - started.current) / 1000;
+    mute.current = p === "ward" ? playWard(ctx.current, t) : playScore(ctx.current, t * rate.current, rate.current);
+  };
   const soundOn = () => {
     try {
-      const ctx = new AudioContext();
-      const begin = () => { stopSound.current = playScore(ctx, ((performance.now() - started.current) / 1000) * rate.current, rate.current); setSound(true); };
-      if (ctx.state === "running") begin();
-      else ctx.resume().then(begin).catch(() => {});
-    } catch { /* no Web Audio: the film simply stays silent */ }
+      const c = (ctx.current ??= new AudioContext());
+      const begin = () => { play(phase); setSound(true); };
+      if (c.state === "running") begin();
+      else c.resume().then(begin).catch(() => {});
+    } catch { /* no Web Audio: the film stays silent */ }
   };
-  const soundOff = () => { stopSound.current?.(); stopSound.current = null; setSound(false); };
-  const rate = useRef(1);
+  const soundOff = () => { mute.current?.(); mute.current = null; setSound(false); };
 
   useEffect(() => {
-    // Slow every animation in the film. Without the API the film plays at its original 18 s.
-    const anims = root.current?.getAnimations?.({ subtree: true }) ?? [];
-    if (anims.length) { rate.current = RATE; anims.forEach((a) => { a.playbackRate = RATE; }); }
-    const end = setTimeout(() => setLeaving(true), (BASE / rate.current) * 1000);
+    started.current = performance.now();
+    let length = WARD;
+    if (phase === "cards") {
+      // Slow every card animation. Without the API the cards play at their original 18 s.
+      const anims = root.current?.querySelector(".film-stage")?.getAnimations?.({ subtree: true }) ?? [];
+      rate.current = anims.length ? RATE : 1;
+      anims.forEach((a) => { a.playbackRate = rate.current; });
+      length = CARDS / rate.current;
+      if (mute.current) play("cards");
+    }
+    const end = setTimeout(() => (phase === "ward" ? setPhase("cards") : setLeaving(true)), length * 1000);
+    return () => clearTimeout(end);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && setLeaving(true);
     addEventListener("keydown", key);
-    return () => { clearTimeout(end); removeEventListener("keydown", key); stopSound.current?.(); };
+    return () => { removeEventListener("keydown", key); mute.current?.(); ctx.current?.close().catch(() => {}); };
   }, []);
   useEffect(() => {
     if (!leaving) return;
-    stopSound.current?.();
+    mute.current?.();
     const t = setTimeout(onDone, 700);
     return () => clearTimeout(t);
   }, [leaving, onDone]);
 
   return (
     <div ref={root} role="dialog" aria-label="RareFind opening film" className={`film fixed inset-0 z-50 flex flex-col bg-page transition-opacity duration-700 ${leaving ? "pointer-events-none opacity-0" : ""}`}>
-      <div className="film-bar h-1 bg-accent" />
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-5 pb-20">
-        <Film />
+        {phase === "ward" ? <Ward /> : <Film />}
       </div>
       <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-center justify-between gap-3">
         <button autoFocus onClick={sound ? soundOff : soundOn} aria-pressed={sound}

@@ -80,8 +80,28 @@ export function playScore(ctx: AudioContext, elapsed: number, rate: number, tota
     else for (const f of c.n ? [523.3, 659.3, 784, 1046.5] : [784, 1046.5]) tone("sine", f, f, t, 3.2, 0.06);
   }
 
-  return () => {
-    master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    setTimeout(() => ctx.close().catch(() => {}), 600);
+  return () => master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+}
+
+/** Ward scene sound (real seconds): doors, monitor beeps, then one long flat tone. */
+export function playWard(ctx: AudioContext, elapsed: number) {
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  master.connect(ctx.destination);
+  const now = ctx.currentTime;
+  const beep = (t: number, dur: number, peak: number, f = 880) => {
+    if (t < elapsed) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), at = now + t - elapsed;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak, at + 0.02);
+    g.gain.setValueAtTime(peak, at + dur - 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g).connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
   };
+  beep(0.7, 2.4, 0.05, 70); // doors
+  for (let t = 1.2; t < 5.9; t += 0.92) beep(t, 0.12, 0.05);
+  beep(6, 2.2, 0.04); // flat line
+  return () => master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
 }

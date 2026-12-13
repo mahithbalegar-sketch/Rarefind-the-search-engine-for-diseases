@@ -1,7 +1,7 @@
 // The opening short film as a deck of four story cards on an 18 s CSS timeline (see "Short film" in index.css).
 import type { CSSProperties } from "react";
 
-const Person = ({ x, y, s = 1, className = "fill-fg" }: { x: number; y: number; s?: number; className?: string }) => (
+export const Person = ({ x, y, s = 1, className = "fill-fg" }: { x: number; y: number; s?: number; className?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} className={className}>
     <circle cy="-62" r="14" /><path d="M-17 0q0-45 17-45q17 0 17 45z" />
   </g>
