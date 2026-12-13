@@ -9,6 +9,7 @@ import Intro from "./components/Intro";
 const NAV = [
   { href: "#/", label: "Home", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
   { href: "#/diseases", label: "Search diseases", icon: "M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3M8 3h8" },
+  { href: "#/story", label: "Watch the story", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l6-3.5z" },
   { href: "#/about", label: "About", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" },
 ];
 
@@ -62,7 +63,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      {intro && <Intro onDone={() => setIntro(false)} />}
+      {(intro || path === "/story") && <Intro key={path} onDone={() => { setIntro(false); if (path === "/story") go("/"); }} />}
       <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 border-r border-line bg-side p-6 text-fg lg:flex">
         <Logo />
         <div>
