@@ -80,7 +80,7 @@ export default function App() {
       </aside>
 
       <div className="relative z-10 min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-fg bg-page/95 px-4 py-3 md:px-8">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-fg bg-page px-4 py-3 md:px-8">
           <div className="text-fg lg:hidden"><Logo /></div>
           <form role="search" className="ml-auto hidden w-full max-w-sm sm:block" onSubmit={(e) => { e.preventDefault(); go(`/diseases?q=${encodeURIComponent(q.trim())}`); }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick search diseases…" aria-label="Quick search diseases"
@@ -100,11 +100,32 @@ export default function App() {
             <NavLinks path={path} onClick={() => setOpen(false)} />
           </div>
         )}
-        <main className="mx-auto max-w-6xl px-4 py-10 md:px-10">{page}</main>
-        <footer className="mx-auto max-w-6xl border-t border-fg px-4 pb-10 pt-5 text-xs text-muted md:px-10">
-          Data: <a className="underline" href="https://monarchinitiative.org" target="_blank" rel="noreferrer">Monarch Initiative</a>,{" "}
-          <a className="underline" href="https://europepmc.org" target="_blank" rel="noreferrer">Europe PMC</a>,{" "}
-          <a className="underline" href="https://clinicaltrials.gov" target="_blank" rel="noreferrer">ClinicalTrials.gov</a>. Educational use only; not medical advice.
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 border-b border-line px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-muted md:px-10">
+          <span>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
+          <span>The rare-disease evidence review</span>
+          <span className="hidden sm:inline">Open data · No sign-in</span>
+        </div>
+        <main key={path} className="page mx-auto max-w-6xl px-4 py-10 md:px-10">{page}</main>
+        <footer className="mx-auto mt-10 max-w-6xl overflow-hidden border-t border-fg px-4 pt-8 md:px-10">
+          <div className="grid gap-8 text-sm sm:grid-cols-3">
+            <div>
+              <p className="kicker mb-3">Explore</p>
+              <ul className="grid gap-2">{NAV.map((n) => <li key={n.href}><a href={n.href} className="text-fg hover:text-accent-text">{n.label}</a></li>)}</ul>
+            </div>
+            <div>
+              <p className="kicker mb-3">Data sources</p>
+              <ul className="grid gap-2">
+                {[["Monarch Initiative", "https://monarchinitiative.org"], ["Europe PMC", "https://europepmc.org"], ["ClinicalTrials.gov", "https://clinicaltrials.gov"]].map(([l, h]) => (
+                  <li key={h}><a href={h} target="_blank" rel="noreferrer" className="text-fg hover:text-accent-text">{l} ↗</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="kicker mb-3">Please note</p>
+              <p className="text-muted">RareFind provides research information for educational purposes only. It does not provide medical advice or diagnosis.</p>
+            </div>
+          </div>
+          <p aria-hidden className="wordmark -mb-[0.12em] mt-10">RareFind</p>
         </footer>
       </div>
     </div>

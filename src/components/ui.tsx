@@ -55,7 +55,7 @@ export const SectionTitle = ({ children, sub }: { children: ReactNode; sub?: Rea
 export function Loading({ rows = 3, label = "Loading" }: { rows?: number; label?: string }) {
   return (
     <div role="status" aria-label={label} className="grid gap-3">
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="glass h-24 animate-pulse rounded-sm" />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton h-24 rounded-sm" />)}
       <span className="sr-only">{label}…</span>
     </div>
   );
@@ -67,9 +67,10 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 
 export const ErrorState = ({ message, retry, children }: { message: string; retry?: () => void; children?: ReactNode }) => (
   <Card className="border-l-[3px] border-l-accent">
-    <p role="alert" className="text-accent-text">Couldn't load this data: {message}.</p>
+    <p className="kicker mb-1">Source unavailable</p>
+    <p role="alert" className="font-display text-lg text-fg">Couldn't load this data: {message}.</p>
     <div className="mt-3 flex flex-wrap gap-3 text-sm">
-      {retry && <button onClick={retry} className="rounded-sm border border-line px-3 py-2 text-fg hover:border-fg">Try again</button>}
+      {retry && <button onClick={retry} className="border border-fg px-3 py-2 font-semibold text-fg hover:bg-fg hover:text-panel">Try again</button>}
       {children}
     </div>
   </Card>

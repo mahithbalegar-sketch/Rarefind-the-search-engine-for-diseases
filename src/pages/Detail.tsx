@@ -45,7 +45,7 @@ function Studies({ name }: { name: string }) {
     <>
       <ul className="grid gap-3">
         {data!.studies.map((s) => (
-          <li key={s.id} className="rounded-sm border border-line bg-page/95 p-4">
+          <li key={s.id} className="rounded-sm border border-line bg-page p-4">
             <a href={s.url} target="_blank" rel="noreferrer" className="font-medium text-fg hover:text-accent-text">{s.title}</a>
             <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted">
               <span className="font-mono">{s.id}</span>
