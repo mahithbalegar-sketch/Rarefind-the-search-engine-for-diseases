@@ -1,4 +1,6 @@
-# RareFind
+# RareFind — the search engine for diseases
+
+<!-- Original repository title: Rarefind-the-search-engine-for-diseases -->
 
 **Beyond the headlines. Into the evidence.**
 
