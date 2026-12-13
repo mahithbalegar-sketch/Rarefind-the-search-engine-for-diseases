@@ -1,7 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
-const load = async (anon = "anon-test") => { vi.stubEnv("VITE_SUPABASE_ANON_KEY", anon); return import("./ai"); };
+const jwt = (role: string) => `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify({ role })).replace(/=+$/, "")}.sig`;
+const ANON_JWT = jwt("anon");
+const load = async (anon = ANON_JWT) => { vi.stubEnv("VITE_SUPABASE_ANON_KEY", anon); return import("./ai"); };
 const reply = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
 test("research-search: maps papers and keeps papers when the AI summary failed", async () => {
@@ -13,7 +15,8 @@ test("research-search: maps papers and keeps papers when the AI summary failed",
   expect(r.summaryError).toBe("The AI model is unavailable.");
   const [url, init] = f.mock.calls[0] as any;
   expect(url).toBe("https://uojqijfpqxzjbevdfqep.supabase.co/functions/v1/research-search");
-  expect(init.headers.authorization).toBe("Bearer anon-test");
+  expect(init.headers.authorization).toBe(`Bearer ${ANON_JWT}`);
+  expect(init.headers.apikey).toBe(ANON_JWT);
   expect(JSON.parse(init.body)).toEqual({ disease: "Pompe disease" });
 });
 
@@ -32,4 +35,12 @@ test("research-search: without an anon key it says so instead of calling", async
   const f = vi.fn(); globalThis.fetch = f as any;
   await expect(researchSearch("x")).rejects.toThrow("connected to its research service");
   expect(f).not.toHaveBeenCalled();
+});
+
+test("only the legacy anon JWT is accepted; a service_role key is refused", async () => {
+  const { anonKeyProblem } = await load();
+  expect(anonKeyProblem(ANON_JWT)).toBeNull();
+  expect(anonKeyProblem(jwt("service_role"))).toMatch(/secret Supabase key/);
+  expect(anonKeyProblem("sb_publishable_abc")).toMatch(/legacy anon JWT/);
+  expect(anonKeyProblem(undefined)).toMatch(/not set/);
 });
