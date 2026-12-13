@@ -100,3 +100,37 @@ form[role=search] input { transition: box-shadow .25s, border-color .2s; }
 .film .walk-x { animation: walk-x 13.5s linear 1 both; }
 @keyframes film-walk { from { transform: translateX(-620px); } to { transform: translateX(425px); } } /* he arrives at RareFind as the film ends */
 .film .walk-x { animation: film-walk 13.8s linear 1 both; }
+
+/* Short film: four scenes, 4.5 s each, on one 18 s timeline */
+@keyframes film-s1 { 0% { opacity: 0; } 2%, 23% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes film-s2 { 0%, 25% { opacity: 0; } 27%, 48% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes film-s3 { 0%, 50% { opacity: 0; } 52%, 73% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes film-s4 { 0%, 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
+.film-s1 { animation: film-s1 18s linear both; } .film-s2 { animation: film-s2 18s linear both; }
+.film-s3 { animation: film-s3 18s linear both; } .film-s4 { animation: film-s4 18s linear both; }
+.film-paper, .film-pop, .film-gather, .film-lamp, .film-flash { transform-box: fill-box; transform-origin: center; }
+@keyframes film-paper { from { transform: scale(.45) rotate(-16deg); } 35% { transform: scale(1) rotate(-3deg); } to { transform: scale(1.06) rotate(-2deg); } }
+.film-paper { animation: film-paper 4.5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes film-flash { 0%, 100% { opacity: 0; transform: scale(.4); } 12% { opacity: .95; transform: scale(1); } 30% { opacity: 0; } }
+.film-flash { opacity: 0; animation: film-flash 1.5s linear 2; }
+@keyframes film-screen { from { fill: var(--color-accent); } to { fill: #b3ac9f; } }
+.film-screen { fill: var(--color-accent); animation: film-screen .45s ease-out both; }
+@keyframes film-fade { to { opacity: 0; } }
+.film-screen-text { animation: film-fade .3s ease-out both; }
+@keyframes film-c1 { 0%, 25% { opacity: 1; } 33%, 34%, 100% { opacity: 0; } }
+@keyframes film-c2 { 0%, 33% { opacity: 0; } 34.5%, 39.5% { opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes film-c3 { 0%, 40.5% { opacity: 0; } 42%, 100% { opacity: 1; } }
+.film-c1 { animation: film-c1 18s linear both; } .film-c2 { animation: film-c2 18s linear both; } .film-c3 { animation: film-c3 18s linear both; }
+@keyframes film-lamp { 50% { opacity: .3; transform: scale(1.08); } }
+.film-lamp { animation: film-lamp 2.4s ease-in-out infinite; }
+@keyframes film-pop { from { opacity: 0; transform: translateY(-26px) scale(.7); } to { opacity: 1; transform: none; } }
+.film-pop { animation: film-pop .4s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes film-gather { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)); } to { transform: none; } }
+.film-gather { animation: film-gather 1.5s cubic-bezier(.5,0,.2,1) both; }
+@keyframes film-draw { to { stroke-dashoffset: 0; } }
+.film-link { stroke-dasharray: 160; stroke-dashoffset: 160; animation: film-draw .5s ease-out both; }
+.film-ring { stroke-dasharray: 1360; stroke-dashoffset: 1360; animation: film-draw 1s 15.9s ease-in-out both; }
+.film-handle { stroke-dasharray: 150; stroke-dashoffset: 150; animation: film-draw .35s 16.8s ease-out both; }
+.film-cap1 { animation: film-s1 18s linear both; } .film-cap2 { animation: film-s2 18s linear both; } .film-cap3 { animation: film-s3 18s linear both; }
+.film-last { opacity: 0; animation: film-last .8s 14.6s ease-out forwards; }
+.film-bar { animation: film-bar 18s linear both; }
