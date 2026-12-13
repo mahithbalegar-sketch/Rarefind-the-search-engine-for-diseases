@@ -4,7 +4,7 @@ import { searchPapers } from "../services/europepmc";
 import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
 import Brief from "../components/Brief";
-import { pubmed } from "../services/ai";
+import ResearchPanel from "../components/ResearchPanel";
 import { Card, DISCLAIMER, SampleBadge, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
@@ -56,27 +56,6 @@ function Studies({ name }: { name: string }) {
         ))}
       </ul>
       <p className="mt-3 text-sm text-muted">{data!.total ? `${data!.total.toLocaleString()} registered studies in total. ` : ""}{link}</p>
-    </>
-  );
-}
-
-function PubMedPapers({ q }: { q: string }) {
-  const { data, error, loading, retry } = useAsync((s) => pubmed(`"${q}"`, s), [q]);
-  if (loading) return <Loading rows={2} label="Loading papers from PubMed" />;
-  if (error) return <ErrorState message={error} retry={retry} />;
-  if (!data!.papers.length) return <Empty>PubMed has no papers for this name.</Empty>;
-  return (
-    <>
-      <p className="mb-4 text-base text-muted">{data!.total.toLocaleString("en")} papers on PubMed. The most relevant:</p>
-      <ul className="grid gap-3">
-        {data!.papers.map((p) => (
-          <li key={p.pmid} className="border-t border-line pt-3">
-            <a href={p.url} target="_blank" rel="noreferrer" className="font-display text-xl leading-snug text-fg hover:text-accent-text">{p.title}</a>
-            <p className="mt-1 text-sm text-muted">{p.authors}{p.journal && <> · <i>{p.journal}</i></>}{p.year && <> · {p.year}</>}</p>
-          </li>
-        ))}
-      </ul>
-      <a href={`https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(`"${q}"`)}`} target="_blank" rel="noreferrer" className="mt-4 inline-block font-semibold text-accent-text hover:underline">See all on PubMed ↗</a>
     </>
   );
 }
@@ -133,7 +112,7 @@ export default function Detail({ id }: { id: string }) {
         {d.genes?.length ? <div className="flex flex-wrap gap-2">{d.genes.map((g) => <a key={g.id} href={`https://monarchinitiative.org/${g.id}`} target="_blank" rel="noreferrer" className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-sm text-accent-text hover:bg-accent/10">{g.name} </a>)}</div> : <p className="text-muted">No gene is recorded for this disease.</p>}
       </Section>
 
-      <Section id="papers" title="Research papers"><PubMedPapers q={name} /></Section>
+      <Section id="papers" title="Research papers"><ResearchPanel disease={name} /></Section>
 
       <Section id="related" title="Related diseases">
         {related.length ? <ul className="grid gap-2 sm:grid-cols-2">{related.map((r) => <li key={r.kind + r.id}><a href={diseaseHref(r.id)} className="flex items-center justify-between gap-3 rounded-sm border border-line px-4 py-3 hover:border-fg"><span className="text-fg first-letter:uppercase">{r.name}</span><span className="shrink-0 text-xs text-muted">{r.kind}</span></a></li>)}</ul> : <p className="text-muted">No related diseases recorded.</p>}

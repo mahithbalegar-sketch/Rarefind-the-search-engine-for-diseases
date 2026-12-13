@@ -1,5 +1,6 @@
 import { searchDiseases } from "../services/monarch";
 import Brief from "../components/Brief";
+import ResearchPanel from "../components/ResearchPanel";
 import { go, useAsync } from "../lib";
 import { DiseaseCard, Empty, ErrorState, Loading, SearchBar, SectionTitle } from "../components/ui";
 
@@ -28,6 +29,7 @@ export default function Explorer({ q }: { q: string }) {
           <div className="stagger grid gap-4 sm:grid-cols-2">{list.map((d) => <DiseaseCard key={d.id} d={d} />)}</div>
         </>) : !q ? <Empty>Type a disease name above and press Search.</Empty> : <Empty>No diseases match{q && <> “{q}”</>}. Check the spelling or try another name.</Empty>}
       </div>
+      {q && <section className="mt-12"><h2 className="mb-5 font-display text-3xl font-medium text-fg">Research on “{q}”</h2><ResearchPanel key={q} disease={q} /></section>}
     </div>
   );
 }
