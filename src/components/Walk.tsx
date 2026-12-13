@@ -8,7 +8,7 @@ const CAPTIONS = [
 
 const limb = "fill-fg [transform-box:fill-box] [transform-origin:top_center]";
 
-export default function Walk() {
+export default function Walk({ film }: { film?: boolean }) {
   return (
     <figure aria-label="Illustrated story: a man walks from a news headline, past fading papers and scattered evidence, to RareFind">
       <svg viewBox="0 0 1200 340" className="w-full overflow-hidden" aria-hidden>
@@ -73,6 +73,7 @@ export default function Walk() {
         </g>
       </svg>
 
+      {!film && (
       <ol className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-fg pt-6 lg:grid-cols-4">
         {CAPTIONS.map(([t, d], i) => (
           <li key={t} className="walk-cap" style={{ animationDelay: `${i ? -(28 - i * 7) : 0}s` }}>
@@ -82,6 +83,7 @@ export default function Walk() {
           </li>
         ))}
       </ol>
+      )}
     </figure>
   );
 }

@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Explorer from "./pages/Explorer";
 import Detail from "./pages/Detail";
 import About from "./pages/About";
+import Intro from "./components/Intro";
 
 const NAV = [
   { href: "#/", label: "Home", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
@@ -45,6 +46,7 @@ function NavLinks({ path, onClick, dark }: { path: string; onClick?: () => void;
 export default function App() {
   const { path, params } = useRoute();
   const [open, setOpen] = useState(false);
+  const [intro, setIntro] = useState(() => path === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     setOpen(false);
     const t = { "/": "", "/diseases": "Search diseases", "/about": "About" }[path];
@@ -60,6 +62,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      {intro && <Intro onDone={() => setIntro(false)} />}
       <aside className="sticky top-0 z-10 hidden h-screen flex-col gap-10 border-r border-line bg-side p-6 text-fg lg:flex">
         <Logo />
         <div>
