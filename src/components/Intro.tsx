@@ -14,6 +14,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   const rate = useRef(1);
   const ctx = useRef<AudioContext | null>(null);
   const mute = useRef<(() => void) | null>(null);
+  const voice = useRef<HTMLAudioElement | null>(null); // narration file in /public; silently skipped if it is missing
   const [phase, setPhase] = useState<"ward" | "cards">("ward");
   const [leaving, setLeaving] = useState(false);
   const [sound, setSound] = useState(false);
@@ -27,12 +28,17 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   const soundOn = () => {
     try {
       const c = (ctx.current ??= new AudioContext());
-      const begin = () => { play(phase); setSound(true); };
+      const begin = () => {
+        play(phase);
+        setSound(true);
+        const v = (voice.current ??= new Audio(`${import.meta.env.BASE_URL}story-voice.mp3`));
+        if (v.paused) { v.currentTime = phase === "ward" ? (performance.now() - started.current) / 1000 : WARD + (performance.now() - started.current) / 1000; v.play().catch(() => {}); }
+      };
       if (c.state === "running") begin();
       else c.resume().then(begin).catch(() => {});
     } catch { /* no Web Audio: the film stays silent */ }
   };
-  const soundOff = () => { mute.current?.(); mute.current = null; setSound(false); };
+  const soundOff = () => { mute.current?.(); mute.current = null; voice.current?.pause(); setSound(false); };
 
   useEffect(() => {
     started.current = performance.now();
@@ -52,11 +58,12 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && setLeaving(true);
     addEventListener("keydown", key);
-    return () => { removeEventListener("keydown", key); mute.current?.(); ctx.current?.close().catch(() => {}); };
+    return () => { removeEventListener("keydown", key); mute.current?.(); voice.current?.pause(); ctx.current?.close().catch(() => {}); };
   }, []);
   useEffect(() => {
     if (!leaving) return;
     mute.current?.();
+    voice.current?.pause();
     const t = setTimeout(onDone, 700);
     return () => clearTimeout(t);
   }, [leaving, onDone]);

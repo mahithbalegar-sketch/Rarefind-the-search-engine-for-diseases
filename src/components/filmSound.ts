@@ -19,7 +19,7 @@ export const upcoming = (cues: Cue[], elapsed: number) => cues.filter((c) => c.t
 
 export function playScore(ctx: AudioContext, elapsed: number, rate: number, total = 18) {
   const master = ctx.createGain();
-  master.gain.value = 0.9;
+  master.gain.value = 0.55; // sits under the narration
   master.connect(ctx.destination);
   const now = ctx.currentTime;
   const at = (filmSeconds: number) => now + Math.max(0, filmSeconds - elapsed) / rate;
