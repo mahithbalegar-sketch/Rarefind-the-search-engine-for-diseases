@@ -5,6 +5,7 @@ import { searchStudies, trialsSearchUrl } from "../services/trials";
 import { diseaseHref, useAsync } from "../lib";
 import Timeline from "../components/Timeline";
 import Brief from "../components/Brief";
+import Pulse from "../components/Pulse";
 import { Card, DataBadge, DISCLAIMER, Empty, ErrorState, Loading, PaperCard, Tag } from "../components/ui";
 
 const Section = ({ id, title, source, children }: { id: string; title: string; source?: ReactNode; children: ReactNode }) => (
@@ -73,7 +74,7 @@ export default function Detail({ id }: { id: string }) {
   const name = commonName(d);
   const symptoms = allSymptoms ? d.phenotypes : d.phenotypes?.slice(0, 18);
   const related = [...(d.parents ?? []).map((x) => ({ ...x, kind: "Broader" })), ...(d.children ?? []).map((x) => ({ ...x, kind: "Subtype" }))];
-  const NAVS = [["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["timeline", "Timeline"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
+  const NAVS = [["pulse", "Pulse"], ["overview", "Overview"], ["names", "Names"], ["symptoms", "Symptoms"], ["genes", "Genes"], ["diagnosis", "Diagnosis"], ["timeline", "Timeline"], ["papers", "Research"], ["studies", "Clinical studies"], ["related", "Related"], ["sources", "Sources"]];
 
   return (
     <div className="grid gap-6">
@@ -94,6 +95,12 @@ export default function Detail({ id }: { id: string }) {
       </header>
 
       <Brief id={d.id} />
+
+      <section id="pulse" aria-label="Evidence pulse" className="scroll-mt-24">
+        <p className="kicker mb-2">Evidence pulse</p>
+        <h2 className="mb-6 font-display text-3xl font-medium text-fg md:text-4xl">Is anyone still working on this?</h2>
+        <Pulse name={name} />
+      </section>
 
       <p role="note" className="rounded-sm border border-fg bg-panel px-4 py-3 text-sm text-fg">{DISCLAIMER}</p>
 

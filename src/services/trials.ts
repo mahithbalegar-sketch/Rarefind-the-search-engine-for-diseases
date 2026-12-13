@@ -23,3 +23,9 @@ export async function searchStudies(cond: string, signal?: AbortSignal): Promise
   const j = await getJson(`https://clinicaltrials.gov/api/v2/studies?query.cond=${encodeURIComponent(cond)}&pageSize=6&countTotal=true`, signal);
   return { total: j.totalCount, studies: (j.studies ?? []).map(mapStudy) };
 }
+
+/** Number of registered studies for a condition with a given status, e.g. RECRUITING. */
+export async function countStudies(cond: string, status: string, signal?: AbortSignal): Promise<number | null> {
+  const j = await getJson(`https://clinicaltrials.gov/api/v2/studies?query.cond=${encodeURIComponent(cond)}&filter.overallStatus=${status}&countTotal=true&pageSize=1`, signal);
+  return typeof j.totalCount === "number" ? j.totalCount : null;
+}
