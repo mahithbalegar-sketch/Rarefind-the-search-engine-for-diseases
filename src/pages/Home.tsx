@@ -2,6 +2,7 @@ import { go, webglOk } from "../lib";
 import { SearchBar } from "../components/ui";
 import EvidenceGraph, { HeadlineCard } from "../components/EvidenceGraph";
 import { lazy, Suspense } from "react";
+import Walk from "../components/Walk";
 
 const Globe3D = lazy(() => import("../components/Globe3D"));
 const GL = typeof window !== "undefined" && webglOk();
@@ -44,6 +45,11 @@ export default function Home() {
           ) : <EvidenceGraph />}
           <figcaption className="figcap mt-3 border-t border-line pt-2">Drag the globe to turn it.</figcaption>
         </figure>
+      </section>
+
+      <section aria-label="The story">
+        <p className="kicker mb-5">The story, in one walk</p>
+        <Walk />
       </section>
 
       <section aria-label="How RareFind works">

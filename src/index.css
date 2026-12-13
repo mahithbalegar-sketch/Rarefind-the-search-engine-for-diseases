@@ -74,3 +74,18 @@ a.glass span:last-child { transition: letter-spacing .25s; } a.glass:hover span:
 form[role=search] button { transition: background-color .2s, transform .15s, box-shadow .2s; }
 form[role=search] button:hover { box-shadow: 0 10px 24px -10px rgb(198 93 50 / 0.7); transform: translateY(-1px); }
 form[role=search] input { transition: box-shadow .25s, border-color .2s; }
+
+/* Walking story (28 s loop). With reduced motion the man stands mid-scene and every caption is fully visible. */
+@keyframes walk-x { from { transform: translateX(-620px); } to { transform: translateX(700px); } }
+@keyframes walk-swing { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+@keyframes walk-bob { to { transform: translateY(-3px); } }
+@keyframes walk-fly { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(70px, -120px) rotate(40deg); opacity: 0; } }
+@keyframes walk-glow { 50% { opacity: .3; transform: scale(1.12); } }
+@keyframes walk-cap { 0%, 22% { opacity: 1; } 27%, 100% { opacity: .55; } }
+.walk-x { animation: walk-x 28s linear infinite; }
+.walk-swing-a { animation: walk-swing .55s ease-in-out infinite alternate; }
+.walk-swing-b { animation: walk-swing .55s ease-in-out infinite alternate-reverse; }
+.walk-bob { animation: walk-bob .275s ease-in-out infinite alternate; }
+.walk-fly { animation: walk-fly 4.5s ease-in infinite; transform-box: fill-box; transform-origin: center; }
+.walk-glow { animation: walk-glow 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.walk-cap { animation: walk-cap 28s linear infinite; }
