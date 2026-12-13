@@ -1,4 +1,4 @@
-// The opening short film: four illustrated scenes on an 18 s CSS timeline (see "Short film" in index.css).
+// The opening short film as a deck of four story cards on an 18 s CSS timeline (see "Short film" in index.css).
 import type { CSSProperties } from "react";
 
 const Person = ({ x, y, s = 1, className = "fill-fg" }: { x: number; y: number; s?: number; className?: string }) => (
@@ -21,9 +21,12 @@ export const CAPTIONS = [
 
 export default function Film() {
   return (
-    <svg viewBox="0 0 1200 520" className="max-h-[52vh] w-full" aria-hidden>
+    <div className="film-stage">
+      <div className="film-deck rotate-2" /><div className="film-deck -rotate-1" />
       {/* Scene 1 · the front page */}
-      <g className="film-s1">
+      <div className="film-card film-s1">
+        <p className="kicker mb-2">Card 1 of 4</p>
+        <svg viewBox="0 0 1200 520" className="w-full" aria-hidden>
         {[[230, 110], [985, 90], [1030, 390], [180, 410]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="46" className="film-flash fill-white" style={delay(0.6 + i * 0.37)} />)}
         <g className="film-paper">
           <rect x="330" y="36" width="540" height="448" className="fill-panel stroke-fg" strokeWidth="3" />
@@ -36,10 +39,14 @@ export default function Film() {
           <Person x={430} y={458} s={1.7} /><Person x={545} y={458} s={1.6} /><Person x={488} y={458} s={1.05} className="fill-accent" />
           {[268, 284, 300, 316, 332, 348, 372, 388, 404, 420, 436, 452].map((y, i) => <rect key={y} x="640" y={y} width={i % 6 === 5 ? 120 : 204} height="5" className="fill-muted" opacity=".6" />)}
         </g>
-      </g>
+        </svg>
+        <p className="mt-3 text-center font-display text-2xl font-medium leading-tight text-fg sm:text-4xl">{CAPTIONS[0]}</p>
+      </div>
 
       {/* Scene 2 · the screens go dark, the days pass */}
-      <g className="film-s2">
+      <div className="film-card film-s2">
+        <p className="kicker mb-2">Card 2 of 4</p>
+        <svg viewBox="0 0 1200 520" className="w-full" aria-hidden>
         <line x1="80" y1="372" x2="1120" y2="372" className="stroke-fg" strokeWidth="3" />
         <rect x="235" y="310" width="80" height="62" className="fill-fg" /><path d="M462 340h266l14 32H448z" className="fill-fg" />
         {SCREENS.map(([x, y, w, h, r], i) => (
@@ -51,10 +58,14 @@ export default function Film() {
         ))}
         <rect x="1010" y="120" width="150" height="180" className="fill-panel stroke-fg" strokeWidth="3" /><rect x="1010" y="120" width="150" height="38" className="fill-accent" />
         {[["Day 1", "film-c1"], ["Day 30", "film-c2"], ["Day 365", "film-c3"]].map(([t, c]) => <text key={t} x="1085" y="246" textAnchor="middle" className={`${c} fill-fg`} fontSize="38" fontWeight="600" fontFamily={serif}>{t}</text>)}
-      </g>
+        </svg>
+        <p className="mt-3 text-center font-display text-2xl font-medium leading-tight text-fg sm:text-4xl">{CAPTIONS[1]}</p>
+      </div>
 
       {/* Scene 3 · the family waits, the lab works on */}
-      <g className="film-s3">
+      <div className="film-card film-s3">
+        <p className="kicker mb-2">Card 3 of 4</p>
+        <svg viewBox="0 0 1200 520" className="w-full" aria-hidden>
         <line x1="600" y1="60" x2="600" y2="440" className="stroke-line" strokeWidth="3" strokeDasharray="10 12" />
         <text x="310" y="470" textAnchor="middle" className="fill-muted" fontSize="24" fontStyle="italic" fontFamily={serif}>At home</text>
         <text x="890" y="470" textAnchor="middle" className="fill-muted" fontSize="24" fontStyle="italic" fontFamily={serif}>In the lab</text>
@@ -75,10 +86,14 @@ export default function Film() {
             <line x1={980 + (i % 2) * 8} y1={407 - i * 22} x2={1050 + (i % 2) * 8} y2={407 - i * 22} className="stroke-muted" strokeWidth="2" />
           </g>
         ))}
-      </g>
+        </svg>
+        <p className="mt-3 text-center font-display text-2xl font-medium leading-tight text-fg sm:text-4xl">{CAPTIONS[2]}</p>
+      </div>
 
       {/* Scene 4 · the scattered evidence comes together */}
-      <g className="film-s4">
+      <div className="film-card film-s4">
+        <p className="kicker mb-2">Card 4 of 4</p>
+        <svg viewBox="0 0 1200 520" className="w-full" aria-hidden>
         <circle cx="600" cy="260" r="215" className="film-ring fill-none stroke-accent" strokeWidth="9" />
         <line x1="752" y1="412" x2="852" y2="512" className="film-handle stroke-accent" strokeWidth="14" strokeLinecap="round" />
         {RING.map(([x, y], i) => <line key={i} x1="600" y1="260" x2={x} y2={y} className="film-link stroke-accent" strokeWidth="3" style={delay(15.5 + i * 0.06)} />)}
@@ -89,7 +104,12 @@ export default function Film() {
           </g>
         ))}
         <circle cx="600" cy="260" r="24" className="film-pop fill-accent" style={delay(15.4)} />
-      </g>
-    </svg>
+        </svg>
+        <p className="film-last mt-3 text-center font-display text-4xl font-medium italic leading-none text-accent-text sm:text-6xl">
+          This is RareFind.
+          <span className="mt-2 block font-sans text-base not-italic text-muted sm:text-lg">Scattered evidence, brought together.</span>
+        </p>
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,10 @@
 // The film's soundtrack, synthesised in the browser with Web Audio: no audio files, no downloads.
 // Times are in film seconds on the 18 s base timeline; `rate` stretches them to the slowed film.
 
-export type Cue = { t: number; kind: "shutter" | "blip" | "tick" | "pop" | "whoosh" | "chime"; n?: number };
+export type Cue = { t: number; kind: "shutter" | "blip" | "tick" | "pop" | "whoosh" | "chime" | "card"; n?: number };
 
 export const CUES: Cue[] = [
+  ...[0.05, 4.55, 9.05, 13.55].map((t) => ({ t, kind: "card" as const })), // each card being dealt
   ...[0.75, 1.12, 1.49, 1.86].map((t) => ({ t, kind: "shutter" as const })),
   ...[6.3, 6.8, 7.3, 7.8].map((t, n) => ({ t, kind: "blip" as const, n })),
   { t: 6.1, kind: "tick" }, { t: 7.4, kind: "tick" },
@@ -74,6 +75,7 @@ export function playScore(ctx: AudioContext, elapsed: number, rate: number, tota
     else if (c.kind === "blip") tone("sine", 620 - (c.n ?? 0) * 60, 180, t, 0.28, 0.09);
     else if (c.kind === "tick") tone("square", 1300, 1300, t, 0.04, 0.03);
     else if (c.kind === "pop") tone("sine", 420 + (c.n ?? 0) * 45, 300, t, 0.12, 0.07);
+    else if (c.kind === "card") hiss(t, 0.45, 0.1, 1800, 500, "bandpass");
     else if (c.kind === "whoosh") hiss(t, 1.5 / rate, 0.13, 300, 2600, "bandpass");
     else for (const f of c.n ? [523.3, 659.3, 784, 1046.5] : [784, 1046.5]) tone("sine", f, f, t, 3.2, 0.06);
   }

@@ -3,9 +3,9 @@ import { CHORDS, CUES, upcoming } from "./filmSound";
 
 test("turning sound on mid-film only schedules what is still to come", () => {
   expect(upcoming(CUES, 0)).toHaveLength(CUES.length);
-  const late = upcoming(CUES, 13.5);
+  const late = upcoming(CUES, 13.6);
   expect(late.map((c) => c.kind)).toEqual(["whoosh", "chime", "chime"]);
-  expect(late[0].in).toBeCloseTo(0.4);
+  expect(late[0].in).toBeCloseTo(0.3);
   expect(upcoming(CUES, 99)).toEqual([]);
 });
 

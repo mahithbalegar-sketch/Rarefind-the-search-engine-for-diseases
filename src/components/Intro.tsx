@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Film, { CAPTIONS } from "./Film";
+import Film from "./Film";
 import { playScore } from "./filmSound";
 
 const RATE = 0.5; // the film's CSS timeline is 18 s; played at half speed it runs 36 s
@@ -43,17 +43,8 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   return (
     <div ref={root} role="dialog" aria-label="RareFind opening film" className={`film fixed inset-0 z-50 flex flex-col bg-page transition-opacity duration-700 ${leaving ? "pointer-events-none opacity-0" : ""}`}>
       <div className="film-bar h-1 bg-accent" />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-5">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-5 pb-20">
         <Film />
-        <div className="relative h-36 sm:h-40">
-          {CAPTIONS.map((c, i) => (
-            <p key={c} className={`film-cap${i + 1} absolute inset-x-0 top-0 text-center font-display text-3xl font-medium leading-tight text-fg sm:text-5xl`}>{c}</p>
-          ))}
-          <p className="film-last absolute inset-x-0 top-0 text-center font-display text-5xl font-medium italic leading-none text-accent-text sm:text-7xl">
-            This is RareFind.
-            <span className="mt-3 block font-sans text-lg not-italic text-muted sm:text-xl">Scattered evidence, brought together.</span>
-          </p>
-        </div>
       </div>
       <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-center justify-between gap-3">
         <button autoFocus onClick={sound ? soundOff : soundOn} aria-pressed={sound}

@@ -134,3 +134,15 @@ form[role=search] input { transition: box-shadow .25s, border-color .2s; }
 .film-cap1 { animation: film-s1 18s linear both; } .film-cap2 { animation: film-s2 18s linear both; } .film-cap3 { animation: film-s3 18s linear both; }
 .film-last { opacity: 0; animation: film-last .8s 14.6s ease-out forwards; }
 .film-bar { animation: film-bar 18s linear both; }
+
+/* Story cards: each scene is a card dealt from the deck, played, then thrown aside */
+.film-stage { position: relative; width: min(100%, 900px, 105vh); margin-inline: auto; perspective: 1400px; }
+.film-stage::before { content: ""; display: block; padding-top: 62%; } /* reserves the card's height */
+@media (max-width: 640px) { .film-stage::before { padding-top: 92%; } }
+.film-card, .film-deck { position: absolute; inset: 0; background: var(--color-panel); border: 1px solid var(--color-fg); border-radius: 14px; }
+.film-deck { box-shadow: 0 2px 0 var(--color-line); }
+.film-card { padding: clamp(14px, 3vw, 28px); display: flex; flex-direction: column; justify-content: center; box-shadow: 0 30px 60px -30px rgb(43 41 38 / 0.55); transform-origin: 50% 120%; backface-visibility: hidden; }
+@keyframes film-s1 { 0% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 4%, 21.5% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translate(-90%, 10%) rotate(-22deg); } }
+@keyframes film-s2 { 0%, 25% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 29%, 46.5% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: translate(-90%, 10%) rotate(-22deg); } }
+@keyframes film-s3 { 0%, 50% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 54%, 71.5% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; transform: translate(-90%, 10%) rotate(-22deg); } }
+@keyframes film-s4 { 0%, 75% { opacity: 0; transform: translate(70%, -30%) rotate(18deg) rotateY(-70deg); } 79%, 100% { opacity: 1; transform: none; } }
