@@ -3,15 +3,11 @@ import { go, useRoute } from "./lib";
 import Home from "./pages/Home";
 import Explorer from "./pages/Explorer";
 import Detail from "./pages/Detail";
-import Research from "./pages/Research";
-import EvidenceMap from "./pages/EvidenceMap";
 import About from "./pages/About";
 
 const NAV = [
   { href: "#/", label: "Home", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "#/diseases", label: "Explore Diseases", icon: "M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3M8 3h8" },
-  { href: "#/research", label: "Research", icon: "M4 4h11l5 5v11H4zM14 4v5h5M8 13h8M8 17h5" },
-  { href: "#/map", label: "Evidence Map", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" },
+  { href: "#/diseases", label: "Search diseases", icon: "M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3M8 3h8" },
   { href: "#/about", label: "About", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" },
 ];
 
@@ -52,7 +48,7 @@ export default function App() {
   const [q, setQ] = useState("");
   useEffect(() => {
     setOpen(false);
-    const t = { "/": "", "/diseases": "Disease Explorer", "/research": "Research Explorer", "/map": "Global Evidence Map", "/about": "About" }[path];
+    const t = { "/": "", "/diseases": "Search diseases", "/about": "About" }[path];
     if (t !== undefined) document.title = t ? `${t} — RareFind` : "RareFind — Beyond the headlines. Into the evidence.";
   }, [path]);
 
@@ -60,8 +56,6 @@ export default function App() {
   if (path === "/") page = <Home />;
   else if (path === "/diseases") page = <Explorer q={params.get("q") ?? ""} />;
   else if (path.startsWith("/disease/")) page = <Detail id={decodeURIComponent(path.slice(9))} />;
-  else if (path === "/research") page = <Research q={params.get("q") ?? ""} />;
-  else if (path === "/map") page = <EvidenceMap q={params.get("q") ?? ""} />;
   else if (path === "/about") page = <About />;
   else page = <div className="py-20 text-center"><h1 className="font-display text-3xl text-fg">Page not found</h1><a href="#/" className="mt-4 inline-block text-accent-text">Back to home</a></div>;
 
@@ -102,7 +96,7 @@ export default function App() {
         )}
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 border-b border-line px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-muted md:px-10">
           <span>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-          <span>The rare-disease evidence review</span>
+          <span>Rare-disease search</span>
           <span className="hidden sm:inline">Open data · No sign-in</span>
         </div>
         <main key={path} className="page mx-auto max-w-6xl px-4 py-10 md:px-10">{page}</main>
@@ -115,7 +109,7 @@ export default function App() {
             <div>
               <p className="kicker mb-3">Data sources</p>
               <ul className="grid gap-2">
-                {[["Monarch Initiative", "https://monarchinitiative.org"], ["Europe PMC", "https://europepmc.org"], ["ClinicalTrials.gov", "https://clinicaltrials.gov"]].map(([l, h]) => (
+                {[["Monarch Initiative", "https://monarchinitiative.org"], ["Orphanet", "https://www.orpha.net"], ["Human Phenotype Ontology", "https://hpo.jax.org"]].map(([l, h]) => (
                   <li key={h}><a href={h} target="_blank" rel="noreferrer" className="text-fg hover:text-accent-text">{l} ↗</a></li>
                 ))}
               </ul>
