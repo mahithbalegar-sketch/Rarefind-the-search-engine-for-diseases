@@ -36,6 +36,20 @@ RareFind provides research information for educational purposes only. It does no
 
 Keys live only in Vercel environment variables, never in the frontend or the repo.
 
+## Supabase backend (alternative to the Vercel functions)
+
+The same PubMed and Groq logic also runs as Supabase Edge Functions (`supabase/functions/pubmed`, `supabase/functions/explain`; shared code in `supabase/functions/_shared/core.js`).
+
+```bash
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase secrets set GROQ_API_KEY=... PUBMED_API_KEY=...   # typed in your terminal, never committed
+supabase functions deploy pubmed
+supabase functions deploy explain
+```
+
+Then build the frontend with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API). The anon key is public by design; the Groq and PubMed keys stay in Supabase secrets. Without these two variables the frontend uses the Vercel `/api` functions.
+
 ## Run
 
 ```bash
