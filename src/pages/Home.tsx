@@ -20,7 +20,8 @@ export default function Home() {
         <div className="rise">
           <p className="kicker mb-6 flex items-center gap-3"><span className="h-px w-10 bg-accent" />After the headlines</p>
           <h1 className="font-display text-[44px] font-medium leading-[0.98] tracking-tight text-fg sm:text-6xl xl:text-[84px]">
-            Beyond the headlines. <em className="font-normal">Into the evidence.</em>
+            <span className="line">Beyond the headlines.</span>{" "}
+            <em className="line font-normal [animation-delay:.25s]"><span className="underline-draw">Into the evidence.</span></em>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg/80">Search any rare disease and read what is known about it, in plain sentences with sources.</p>
           <div className="mt-9 max-w-xl"><SearchBar big label="Search" placeholder="Type a disease name, e.g. Pompe disease" onSearch={(q) => go(`/diseases?q=${encodeURIComponent(q)}`)} /></div>
@@ -38,7 +39,7 @@ export default function Home() {
           {GL ? (
             <Suspense fallback={<EvidenceGraph />}>
               <HeadlineCard />
-              <Globe3D className="aspect-square w-full" />
+              <Globe3D className="float aspect-square w-full" />
             </Suspense>
           ) : <EvidenceGraph />}
           <figcaption className="figcap mt-3 border-t border-line pt-2">Drag the globe to turn it.</figcaption>
@@ -47,7 +48,7 @@ export default function Home() {
 
       <section aria-label="How RareFind works">
         <p className="kicker mb-5">How it works</p>
-        <ol className="grid border-t border-fg md:grid-cols-3">
+        <ol className="stagger grid border-t border-fg md:grid-cols-3">
           {FLOW.map(([t, d], i) => (
             <li key={t} className="border-b border-line p-5 md:border-b-0 md:border-r md:last:border-r-0">
               <span className="font-display text-4xl font-normal italic text-accent-text">{i + 1}</span>

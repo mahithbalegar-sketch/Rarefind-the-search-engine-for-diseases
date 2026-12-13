@@ -57,3 +57,20 @@ html { scrollbar-color: var(--color-line) transparent; scrollbar-width: thin; }
   }
 }
 .wordmark { font: 500 clamp(64px, 17vw, 220px)/.85 var(--font-display); letter-spacing: -.04em; color: var(--color-line); user-select: none; }
+
+/* Extra motion (all switched off by the reduced-motion rule above) */
+.stagger > * { animation: page-in .55s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > :nth-child(2) { animation-delay: .07s; } .stagger > :nth-child(3) { animation-delay: .14s; }
+.stagger > :nth-child(4) { animation-delay: .21s; } .stagger > :nth-child(5) { animation-delay: .28s; }
+.stagger > :nth-child(6) { animation-delay: .35s; } .stagger > :nth-child(n+7) { animation-delay: .42s; }
+a.glass:hover { transform: translateY(-3px); }
+a.glass span:last-child { transition: letter-spacing .25s; } a.glass:hover span:last-child { letter-spacing: .01em; }
+@keyframes line-up { from { opacity: 0; transform: translateY(.5em); } to { opacity: 1; transform: none; } }
+.line { display: inline-block; animation: line-up .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes draw { to { background-size: 100% 3px; } }
+.underline-draw { background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 3px no-repeat; animation: draw .9s .9s ease-out forwards; padding-bottom: .04em; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.float { animation: float 7s ease-in-out infinite; }
+form[role=search] button { transition: background-color .2s, transform .15s, box-shadow .2s; }
+form[role=search] button:hover { box-shadow: 0 10px 24px -10px rgb(198 93 50 / 0.7); transform: translateY(-1px); }
+form[role=search] input { transition: box-shadow .25s, border-color .2s; }

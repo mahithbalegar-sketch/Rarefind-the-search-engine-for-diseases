@@ -99,7 +99,7 @@ export default function Detail({ id }: { id: string }) {
       <Section id="symptoms" title="Symptoms">
         {symptoms?.length ? (
           <>
-            <ul className="grid gap-x-6 gap-y-2.5 text-base text-fg sm:grid-cols-2">{symptoms.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}</ul>
+            <ul className="stagger grid gap-x-6 gap-y-2.5 text-base text-fg sm:grid-cols-2">{symptoms.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}</ul>
             {(d.phenotypes?.length ?? 0) > 18 && <button onClick={() => setAllSymptoms(!allSymptoms)} className="mt-4 text-sm font-semibold text-accent-text hover:underline">{allSymptoms ? "Show fewer" : `Show all ${d.phenotypes!.length}`}</button>}
             {data.sample && d.phenotypeCount && <p className="mt-3 text-sm text-muted">Sample shows {d.phenotypes!.length} of {d.phenotypeCount}; the live record lists all.</p>}
             <p className="mt-3 text-xs text-muted">Not every patient has every symptom.</p>

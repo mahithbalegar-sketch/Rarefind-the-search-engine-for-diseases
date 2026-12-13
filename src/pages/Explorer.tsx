@@ -25,7 +25,7 @@ export default function Explorer({ q }: { q: string }) {
       <div className="mt-6">
         {loading ? <Loading rows={4} label="Searching diseases" /> : error ? <ErrorState message={error} retry={retry} /> : list.length ? (<>
           <h2 className="mb-4 font-display text-2xl font-medium text-fg">All matching diseases</h2>
-          <div className="grid gap-4 sm:grid-cols-2">{list.map((d) => <DiseaseCard key={d.id} d={d} />)}</div>
+          <div className="stagger grid gap-4 sm:grid-cols-2">{list.map((d) => <DiseaseCard key={d.id} d={d} />)}</div>
         </>) : !q ? <Empty>Type a disease name above and press Search.</Empty> : <Empty>No diseases match{q && <> “{q}”</>}. Check the spelling or try another name.</Empty>}
       </div>
     </div>
